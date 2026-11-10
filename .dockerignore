@@ -1,0 +1,8 @@
+node_modules
+.next
+.git
+data/brutos
+data/anexos
+data/exemplo
+infra/homologacao.env
+*.log

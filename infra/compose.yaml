@@ -1,7 +1,14 @@
 services:
   database:
-    image: postgres:19rc1-alpine3.24
+    # PostgreSQL + PostGIS (o direcionamento técnico pede PostGIS para consultas
+    # por polígono de bairro e ponto de local de votação)
+    image: postgis/postgis:17-3.5-alpine
     env_file:
       - ../.env.development
     ports:
       - "5435:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

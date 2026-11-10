@@ -1,0 +1,101 @@
+// Cliente da API usado pelas telas (nenhuma tela fala direto com o banco).
+export class ErroApi extends Error {
+  constructor(status, mensagem) {
+    super(mensagem);
+    this.status = status;
+  }
+}
+
+export async function api(caminho, { metodo = "GET", corpo, ...resto } = {}) {
+  const resp = await fetch(`/api/v1${caminho}`, {
+    method: metodo,
+    headers:
+      corpo !== undefined ? { "Content-Type": "application/json" } : undefined,
+    body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
+    credentials: "same-origin",
+    ...resto,
+  });
+  const tipo = resp.headers.get("content-type") || "";
+  const dados = tipo.includes("application/json")
+    ? await resp.json()
+    : await resp.text();
+  if (!resp.ok) {
+    if (
+      resp.status === 401 &&
+      typeof window !== "undefined" &&
+      !caminho.startsWith("/auth")
+    ) {
+      window.location.href = "/login";
+    }
+    throw new ErroApi(resp.status, dados?.erro || `Erro ${resp.status}`);
+  }
+  return dados;
+}
+
+export function arquivoParaBase64(arquivo) {
+  return new Promise((resolve, reject) => {
+    const leitor = new FileReader();
+    leitor.onload = () => resolve(String(leitor.result).split(",")[1]);
+    leitor.onerror = reject;
+    leitor.readAsDataURL(arquivo);
+  });
+}
+
+export const fmt = {
+  num: (n) =>
+    n === null || n === undefined ? "—" : Number(n).toLocaleString("pt-BR"),
+  data: (d) =>
+    d
+      ? new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Belem" })
+      : "—",
+  diaMes: (d) =>
+    d
+      ? new Date(d).toLocaleDateString("pt-BR", {
+          day: "2-digit",
+          month: "2-digit",
+          timeZone: "America/Belem",
+        })
+      : "—",
+  mesAno: (d) =>
+    d
+      ? new Date(d).toLocaleDateString("pt-BR", {
+          month: "2-digit",
+          year: "numeric",
+          timeZone: "America/Belem",
+        })
+      : "—",
+  dataHora: (d) =>
+    d
+      ? new Date(d).toLocaleString("pt-BR", {
+          day: "2-digit",
+          month: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "America/Belem",
+        })
+      : "—",
+  cpf: (c) =>
+    c && c.length === 11
+      ? `${c.slice(0, 3)}.${c.slice(3, 6)}.${c.slice(6, 9)}-${c.slice(9)}`
+      : c || "",
+  // Data "AAAA-MM-DD" sem fuso (prazo)
+  prazo: (s) =>
+    s ? `${String(s).slice(8, 10)}/${String(s).slice(5, 7)}` : "—",
+};
+
+// Validação de CPF no navegador (o servidor valida de novo)
+export function cpfValido(valor) {
+  const cpf = String(valor ?? "").replace(/\D/g, "");
+  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+  const dv = (base) => {
+    let soma = 0;
+    for (let i = 0; i < base.length; i++)
+      soma += Number(base[i]) * (base.length + 1 - i);
+    const r = (soma * 10) % 11;
+    return r === 10 ? 0 : r;
+  };
+  return (
+    dv(cpf.slice(0, 9)) === Number(cpf[9]) &&
+    dv(cpf.slice(0, 10)) === Number(cpf[10])
+  );
+}

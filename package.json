@@ -4,13 +4,26 @@
   "description": "Projeto de cadastros e demandas do gabinete da vereadora Blenda Quaresma",
   "main": "index.js",
   "scripts": {
-    "dev": "npm run services:up && next dev",
+    "dev": "npm run services:up && npm run services:wait && npm run migrate && next dev",
+    "build": "next build",
+    "start": "next start",
     "services:up": "docker compose -p projeto-cmb -f infra/compose.yaml up -d",
     "services:stop": "docker compose -p projeto-cmb -f infra/compose.yaml stop",
     "services:down": "docker compose -p projeto-cmb -f infra/compose.yaml down",
+    "services:wait": "node --env-file=.env.development scripts/esperar-banco.mjs",
+    "migrate": "node --env-file=.env.development scripts/migrar.mjs",
+    "dados:exemplo": "node scripts/gerar-dados-exemplo.mjs",
+    "seed": "npm run dados:exemplo && node --env-file=.env.development scripts/seed.mjs",
+    "migracao": "node --env-file=.env.development scripts/migracao.mjs",
+    "tse": "node --env-file=.env.development scripts/carregar-tse.mjs",
+    "bairros:geojson": "node --env-file=.env.development scripts/carregar-bairros-geojson.mjs",
+    "kobo:reconciliar": "node --env-file=.env.development scripts/kobo-reconciliar.mjs",
+    "kobo:simular": "node --env-file=.env.development scripts/kobo-simular-envio.mjs",
+    "alertas": "node --env-file=.env.development scripts/alertas.mjs",
+    "totp": "node --env-file=.env.development scripts/totp.mjs",
     "lint:check": "prettier --check .",
     "lint:fix": "prettier --write .",
-    "test": "jest",
+    "test": "jest --runInBand",
     "test:watch": "jest --watchAll"
   },
   "repository": {
@@ -24,6 +37,7 @@
   },
   "homepage": "https://github.com/MatheusBarbosaDeAndrade/projeto-cmb#readme",
   "dependencies": {
+    "maplibre-gl": "^5.24.0",
     "next": "^16.4.4",
     "pg": "^8.23.1",
     "react": "^19.3.1",
@@ -32,5 +46,9 @@
   "devDependencies": {
     "jest": "^30.5.2",
     "prettier": "^3.9.10"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.9"
   }
 }

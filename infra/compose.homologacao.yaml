@@ -1,0 +1,95 @@
+# Servidor de homologação: app + PostgreSQL/PostGIS + HTTPS (Caddy) + jobs diários + backup.
+# Uso no servidor (região Brasil):
+#   cp infra/homologacao.env.exemplo infra/homologacao.env   # e preencha
+#   docker compose -p bt-homolog -f infra/compose.homologacao.yaml --env-file infra/homologacao.env up -d --build
+#   # carga inicial (com os exports reais em data/brutos, ver docs/operacao.md):
+#   docker compose -p bt-homolog -f infra/compose.homologacao.yaml --env-file infra/homologacao.env exec app node scripts/seed.mjs --sem-demo
+services:
+  database:
+    image: postgis/postgis:17-3.5-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      retries: 10
+
+  app:
+    build: ..
+    restart: unless-stopped
+    env_file: homologacao.env
+    environment:
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+      AMBIENTE: Homologação
+    volumes:
+      - anexos:/app/data/anexos
+      - ../data/brutos:/app/data/brutos:ro # exports do Base44/SendPulse/TSE (só leitura)
+    depends_on:
+      database:
+        condition: service_healthy
+
+  # Jobs diários: reconciliação do Kobo (API v2) às 3h e alertas de prazo às 7h
+  jobs:
+    build: ..
+    restart: unless-stopped
+    env_file: homologacao.env
+    environment:
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+    volumes:
+      - anexos:/app/data/anexos
+    depends_on:
+      database:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        printf '0 3 * * * cd /app && node scripts/kobo-reconciliar.mjs\n0 7 * * * cd /app && node scripts/alertas.mjs\n' > /etc/crontabs/root
+        crond -f -l 8
+
+  # Backup diário do banco (pg_dump às 2h30, mantém 14 dias). Copiar para fora do servidor.
+  backup:
+    image: postgis/postgis:17-3.5-alpine
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGUSER: ${POSTGRES_USER}
+      PGDATABASE: ${POSTGRES_DB}
+      PGHOST: database
+    volumes:
+      - backups:/backups
+      - ./backup.sh:/backup.sh:ro
+    depends_on:
+      database:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        printf '30 2 * * * /bin/sh /backup.sh\n' > /etc/crontabs/root
+        crond -f -l 8
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: ${DOMINIO}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on:
+      - app
+
+volumes:
+  pgdata:
+  anexos:
+  backups:
+  caddy:

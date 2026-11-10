@@ -1,4 +1,9 @@
 node_modules
 .next
 .env
-
+.env*.local
+# dados brutos reais (Base44, SendPulse, TSE) nunca vão para o Git
+data/brutos
+data/exemplo
+data/anexos
+infra/homologacao.env
