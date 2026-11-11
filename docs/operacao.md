@@ -39,6 +39,7 @@ Depois de colocar os arquivos:
 ```bash
 npm run seed -- --sem-demo     # ou, por partes:
 npm run tse -- data/brutos/tse # carga + conferência (16.531 / 12.841)
+npm run raiox                  # classificação do Raio-X (data/brutos/raiox_classificacao.csv)
 npm run migracao               # migração + relatório
 npm run bairros:geojson -- data/brutos/bairros_belem.geojson nome   # malha oficial
 ```

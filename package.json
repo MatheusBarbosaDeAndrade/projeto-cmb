@@ -17,6 +17,7 @@
     "migracao": "node --env-file=.env.development scripts/migracao.mjs",
     "tse": "node --env-file=.env.development scripts/carregar-tse.mjs",
     "bairros:geojson": "node --env-file=.env.development scripts/carregar-bairros-geojson.mjs",
+    "raiox": "node --env-file=.env.development scripts/carregar-raiox.mjs",
     "kobo:reconciliar": "node --env-file=.env.development scripts/kobo-reconciliar.mjs",
     "kobo:simular": "node --env-file=.env.development scripts/kobo-simular-envio.mjs",
     "alertas": "node --env-file=.env.development scripts/alertas.mjs",

@@ -227,10 +227,21 @@ async function main() {
       malha.naoReconhecidos,
     );
   const pasta = pastaBrutos();
-  const nClass = await carregarClassificacao(
-    database,
-    path.join(pasta, "raiox_classificacao.csv"),
+  // Classificação real tem prioridade mesmo sem os cadastros reais (lotes.json):
+  // senão o seed trocaria a classificação real pela fictícia de data/exemplo.
+  const raioxReal = path.join(
+    process.cwd(),
+    "data",
+    "brutos",
+    "raiox_classificacao.csv",
   );
+  const classificacao = await carregarClassificacao(
+    database,
+    fs.existsSync(raioxReal)
+      ? raioxReal
+      : path.join(pasta, "raiox_classificacao.csv"),
+  );
+  const nClass = classificacao.atualizados;
   console.log(
     `bairros: ${BAIRROS.length} carregados (${malha.atualizados} com contorno oficial do IBGE), ${nClass} com classificação do Raio-X`,
   );
