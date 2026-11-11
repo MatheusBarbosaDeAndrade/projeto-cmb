@@ -237,7 +237,7 @@ async function main() {
   await rodarMigracao(database, { pasta });
   if (!semDemo) await semearDemo(database);
   await vincularPorTerritorio(database);
-  await atualizarViews(database);
+  await atualizarViews(database, { analisar: true });
 
   fs.mkdirSync(path.join(process.cwd(), "data"), { recursive: true });
   console.log(

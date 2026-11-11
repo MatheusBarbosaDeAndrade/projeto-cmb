@@ -16,7 +16,7 @@ const lista = anos.length ? anos.map(Number) : await anosDisponiveis(pasta);
 const relatorios = [];
 for (const ano of lista)
   relatorios.push(await carregarAnoTse(database, pasta, ano));
-await atualizarViews(database);
+await atualizarViews(database, { analisar: true });
 const conferencia = await conferirRaioX(database);
 await database.query(
   "INSERT INTO importacao_execucao (tipo, concluida_em, relatorio) VALUES ('tse', now(), $1)",

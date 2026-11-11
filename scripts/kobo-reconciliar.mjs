@@ -10,7 +10,7 @@ const { rows } = await database.query(
 );
 try {
   const total = await reconciliar(database);
-  await atualizarViews(database);
+  await atualizarViews(database, { analisar: true });
   await database.query(
     "UPDATE importacao_execucao SET concluida_em = now(), relatorio = $2 WHERE id = $1",
     [rows[0].id, total],

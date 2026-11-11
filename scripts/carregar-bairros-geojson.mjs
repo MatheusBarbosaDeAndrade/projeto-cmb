@@ -15,5 +15,5 @@ if (r.naoReconhecidos.length)
 await database.query(
   "UPDATE local_votacao lv SET bairro_id = b.id FROM bairro b WHERE lv.bairro_id IS NULL AND ST_Within(lv.geom, b.geom)",
 );
-await atualizarViews(database);
+await atualizarViews(database, { analisar: true });
 await database.end();

@@ -100,7 +100,7 @@ export default rota({
         "INSERT INTO importacao_execucao (tipo, usuario_id, concluida_em, relatorio) VALUES ('planilha', $1, now(), $2)",
         [usuario.id, relatorio],
       );
-      atualizarViews(database).catch(() => {});
+      atualizarViews(database, { analisar: true }).catch(() => {});
       return relatorio;
     },
   },
