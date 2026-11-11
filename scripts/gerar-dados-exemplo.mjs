@@ -180,16 +180,18 @@ const ver2024 = distribuir(
 
 // ---------- arquivos do TSE ----------
 const TSE_MUN = "04278";
+// Números iguais aos dos candidatos acompanhados (lib/dados/referencia.js);
+// nomes fictícios.
 const CAND = {
   7: [
     { nr: "15615", nome: "DR. WANDERLAN", sq: "140001", partido: "MDB" },
-    { nr: "45333", nome: "CONCORRENTE A", sq: "140002", partido: "PSDB" },
-    { nr: "13777", nome: "CANDIDATO B", sq: "140003", partido: "PT" },
-    { nr: "22444", nome: "CANDIDATO C", sq: "140004", partido: "PL" },
+    { nr: "15150", nome: "CONCORRENTE A", sq: "140002", partido: "MDB" },
+    { nr: "50123", nome: "CANDIDATO B", sq: "140003", partido: "PSOL" },
+    { nr: "44444", nome: "CANDIDATO C", sq: "140004", partido: "UNIÃO" },
     { nr: "40555", nome: "CANDIDATO D", sq: "140005", partido: "PSB" },
   ],
   13: [
-    { nr: "15150", nome: "VEREADORA", sq: "150001", partido: "MDB" },
+    { nr: "15615", nome: "VEREADORA", sq: "150001", partido: "MDB" },
     { nr: "45123", nome: "VEREADOR X", sq: "150002", partido: "PSDB" },
     { nr: "13456", nome: "VEREADOR Y", sq: "150003", partido: "PT" },
   ],
