@@ -41,7 +41,7 @@ Parâmetros comuns: `anoA`, `anoB`, `cargo`, `candidato`, `periodo` (`3m|6m|1a|a
 
 | Método | Rota                   | Descrição                                                                                                                        |
 | ------ | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| GET    | `/mapa/bairros`        | GeoJSON dos 64 bairros com votos, variação, cadastros, por mil, cobertura recente, idade média, demandas, índice + `prioridades` |
+| GET    | `/mapa/bairros`        | GeoJSON dos 71 bairros com votos, variação, cadastros, por mil, cobertura recente, idade média, demandas, índice + `prioridades` |
 | GET    | `/mapa/bairros/:id`    | Ficha do bairro                                                                                                                  |
 | GET    | `/mapa/pontos?camada=` | `secoes`, `trabalho_rua` (`dias`), `demandas`, `cadastros` (só coordenação/assessor)                                             |
 

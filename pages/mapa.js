@@ -37,7 +37,7 @@ const PALETA_COLETORES = [
   "#4f46e5",
 ];
 
-// Tela 3 · Mapa de Belém (64 bairros) + ficha do bairro + lista de prioridades.
+// Tela 3 · Mapa de Belém (71 bairros) + ficha do bairro + lista de prioridades.
 // Pergunta que o mapa responde: onde a perda de voto coincide com base cadastrada
 // fraca ou envelhecida.
 export default function Mapa() {
@@ -570,7 +570,7 @@ export default function Mapa() {
   return (
     <Layout titulo="Mapa" exige="verMapa">
       <div className="cabecalho">
-        <h1>Mapa de Belém · {dados?.features.length ?? 64} bairros</h1>
+        <h1>Mapa de Belém · {dados?.features.length ?? 71} bairros</h1>
         <div className="acoes" style={{ alignItems: "flex-end" }}>
           <label className="campo">
             <span>Eleição</span>

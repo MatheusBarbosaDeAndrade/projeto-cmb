@@ -43,7 +43,7 @@ Definidos em `lib/auth/permissoes.js` e aplicados **na API** (o menu só esconde
 
 - CPF com dígito verificador; **CPF repetido não cria registro novo, atualiza o existente**.
 - Telefone normalizado para `+55 91 9XXXX-XXXX`; segunda chave de duplicidade (telefone **+ nome parecido**, similaridade ≥ 0,75).
-- Bairro sempre da **tabela única** (64 bairros + nomes alternativos). Não reconhecido → **fila de correção** (`fila_correcao`), nunca texto livre.
+- Bairro sempre da **tabela única** (71 bairros + nomes alternativos). Não reconhecido → **fila de correção** (`fila_correcao`), nunca texto livre.
 - Zona e seção opcionais (a tela incentiva).
 - Todo registro guarda **origem, data e quem cadastrou** (tabela `cadastro`: uma pessoa pode ter vários cadastros).
 - Toda escrita e exportação vai para `auditoria` (antes/depois) → histórico da tela de cadastros.

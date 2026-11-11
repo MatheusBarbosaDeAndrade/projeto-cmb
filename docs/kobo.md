@@ -11,7 +11,7 @@ Gerados por `python kobo/gerar_xlsform.py` (requer `openpyxl`) a partir da mesma
 | `kobo/cadastro_visita_rua.xlsx`       | Cadastro e visita de rua    | Kobo            | pronto       |
 | `kobo/diagnostico_social_moving.xlsx` | Diagnóstico social (Moving) | Moving          | **rascunho** |
 
-O **cadastro de rua** traz: consentimento (LGPD); nome; CPF com **validação do dígito verificador** em XPath; telefone; nascimento; município → **bairro em cascata** (64 bairros); endereço; CEP; zona/seção; **GPS**; **foto**; e "tem alguma demanda para o gabinete?" com categoria e descrição. A coleta registra início e fim, usuário e aparelho.
+O **cadastro de rua** traz: consentimento (LGPD); nome; CPF com **validação do dígito verificador** em XPath; telefone; nascimento; município → **bairro em cascata** (71 bairros); endereço; CEP; zona/seção; **GPS**; **foto**; e "tem alguma demanda para o gabinete?" com categoria e descrição. A coleta registra início e fim, usuário e aparelho.
 
 O **diagnóstico social do Moving** traz condições do domicílio (moradores, material, água, esgoto, lixo, alagamento), saúde (condições, acesso à UBS), renda e benefícios, e os serviços que faltam no bairro. Ele precisa ser validado com a equipe do Moving.
 

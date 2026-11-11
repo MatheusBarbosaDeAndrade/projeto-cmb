@@ -11,7 +11,7 @@ Requisitos: Docker e Node ≥ 20.9 (`nvm use` usa o `.nvmrc`).
 ```bash
 npm install
 npm run services:up      # PostgreSQL 17 + PostGIS (porta 5435)
-npm run seed             # migrações, 64 bairros, TSE, migração Base44/SendPulse, usuários e dados de demo
+npm run seed             # migrações, 71 bairros, TSE, migração Base44/SendPulse, usuários e dados de demo
 npm run dev              # http://localhost:3000
 ```
 

@@ -1,6 +1,6 @@
 // Prepara o ambiente de homologação do zero (reexecutável):
 //   1. migrações do banco
-//   2. tabela única dos 64 bairros (+ polígonos esquemáticos, + classificação do Raio-X)
+//   2. tabela única dos 71 bairros (+ contornos oficiais do IBGE, + classificação do Raio-X)
 //   3. listas: origens, categorias, órgãos, candidatos acompanhados
 //   4. equipes e usuários de teste (um por papel), com segundo fator
 //   5. carga do TSE (2018–2026) + conferência com o Raio-X
@@ -17,7 +17,9 @@ import { migrate } from "../infra/migrate.js";
 import {
   carregarBairros,
   carregarClassificacao,
+  carregarGeojsonBairros,
 } from "../lib/importacao/bairros.js";
+import { BAIRROS } from "../lib/dados/bairros-belem.js";
 import {
   carregarAnoTse,
   anosDisponiveis,
@@ -37,6 +39,13 @@ import { semearDemo } from "./demo.mjs";
 import { vincularPorTerritorio } from "../lib/equipes.js";
 
 const semDemo = process.argv.includes("--sem-demo");
+// Contornos oficiais dos bairros (IBGE, Censo 2022), versionados com o código
+const MALHA_OFICIAL = path.join(
+  process.cwd(),
+  "lib",
+  "dados",
+  "bairros-belem-ibge2022.geojson",
+);
 const SENHA = process.env.SENHA_HOMOLOGACAO || "homolog2026";
 
 async function listas() {
@@ -207,16 +216,34 @@ async function main() {
   await database.transaction(async (tx) => {
     await carregarBairros(tx);
   });
+  const malha = await carregarGeojsonBairros(
+    database,
+    MALHA_OFICIAL,
+    "NM_BAIRRO",
+  );
+  if (malha.naoReconhecidos.length)
+    console.log(
+      "  atenção: bairros da malha do IBGE sem correspondência:",
+      malha.naoReconhecidos,
+    );
   const pasta = pastaBrutos();
   const nClass = await carregarClassificacao(
     database,
     path.join(pasta, "raiox_classificacao.csv"),
   );
-  console.log(`bairros: 64 carregados, ${nClass} com classificação do Raio-X`);
+  console.log(
+    `bairros: ${BAIRROS.length} carregados (${malha.atualizados} com contorno oficial do IBGE), ${nClass} com classificação do Raio-X`,
+  );
   await listas();
   const segredos = await equipesEUsuarios();
 
-  const pastaTse = path.join(pasta, "tse");
+  // Votos reais do TSE têm prioridade mesmo sem os cadastros reais (lotes.json):
+  // senão o seed trocaria os votos reais pelos fictícios de data/exemplo.
+  const tseReal = path.join(process.cwd(), "data", "brutos", "tse");
+  const pastaTse = (await anosDisponiveis(tseReal)).length
+    ? tseReal
+    : path.join(pasta, "tse");
+  console.log(`TSE: ${pastaTse}`);
   for (const ano of await anosDisponiveis(pastaTse)) {
     const rel = await carregarAnoTse(database, pastaTse, ano);
     if (rel.locais_fora_de_belem.length)

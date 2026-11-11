@@ -5,7 +5,7 @@
 | Item do plano                                                      | Situação                                                                       |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
 | Servidor de homologação (Docker, PostgreSQL + PostGIS)             | Compose pronto (`infra/compose.homologacao.yaml`); **falta subir na nuvem**    |
-| Tabela única dos 64 bairros com nomes alternativos e polígonos     | Pronta; **polígonos esquemáticos**, falta a malha oficial (GeoJSON)            |
+| Tabela única dos 71 bairros com nomes alternativos e polígonos     | Pronta; **contornos oficiais do IBGE (Censo 2022)** em `lib/dados`             |
 | Carga do TSE 2018–2026 + locais de votação                         | Pipeline pronto e testado; **faltam os CSVs reais** do portal                  |
 | Conferência contra o Raio-X                                        | Automática (tela de Importação e `npm run tse`)                                |
 | Script de migração Base44/SendPulse + relatório                    | Pronto, reexecutável; **faltam os exports reais**                              |
@@ -71,7 +71,7 @@ Os valores mais baixos correspondem ao Magalu Cloud ou ao Azure B-series; os mai
 
 1. **Kobo hospedado × servidor próprio** (prós, contras e custo em `docs/kobo.md`). Recomendação: hospedado no piloto. Antes, é preciso conferir se os termos de uso do servidor público permitem uso político.
 2. **Origem dos lotes sem origem** (Base44 sem "projeto" e listas gerais do SendPulse): Moving, Gabinete, Campanha 2026 ou Outros?
-3. **Classificação do Raio-X** dos 64 bairros (Reduto, Recuperar, Base, Expandir…): enviar a lista oficial (hoje ela é derivada dos dados de exemplo) e confirmar a **lista de bairros** (`lib/dados/bairros-belem.js`).
+3. **Classificação do Raio-X** dos 71 bairros (Reduto, Recuperar, Base, Expandir…): enviar a lista oficial (hoje ela é derivada dos dados de exemplo) e confirmar a **lista de bairros** (`lib/dados/bairros-belem.js`).
 4. **Números de candidato** da vereadora (2020/2024) e dos concorrentes que queremos comparar.
 5. **Peso das origens** no mapa (hoje Moving = 2, demais = 1).
 6. **Fórmula do índice de prioridade**: manter `perda × (1 − cobertura recente)` com "recente" = 12 meses?
