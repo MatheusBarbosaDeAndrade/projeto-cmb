@@ -85,7 +85,7 @@ export default function Login({ ambiente }) {
       <div className="login-pagina">
         {etapa === 1 ? (
           <form className="login-card" onSubmit={continuar}>
-            <div className="marca">
+            <div className="login-marca">
               <img src="/icons/icone.svg" alt="" width={40} height={40} />
               <div>
                 <b>Base Territorial</b>

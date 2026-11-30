@@ -4,11 +4,16 @@ import { useRouter } from "next/router";
 import { useEffect } from "react";
 import { useSessao } from "./Sessao.js";
 import { api } from "./cliente.js";
+import Icone from "./Icone.js";
 
+// grupo: "trabalho" (dia a dia) ou "gestao" (administração). O grupo some do
+// menu quando o perfil não tem acesso a nenhum item dele.
 const ITENS = [
   {
     href: "/inicio",
     rotulo: "Início",
+    icone: "inicio",
+    grupo: "trabalho",
     pode: "verCadastros",
     celular: true,
     soCampo: true,
@@ -16,18 +21,55 @@ const ITENS = [
   {
     href: "/cadastros",
     rotulo: "Cadastros",
+    icone: "cadastros",
+    grupo: "trabalho",
     pode: "verCadastros",
     celular: true,
   },
-  { href: "/demandas", rotulo: "Demandas", pode: "verDemandas", celular: true },
-  { href: "/mapa", rotulo: "Mapa", pode: "verMapa", celular: true },
-  { href: "/importacao", rotulo: "Importação", pode: "importar" },
+  {
+    href: "/demandas",
+    rotulo: "Demandas",
+    icone: "demandas",
+    grupo: "trabalho",
+    pode: "verDemandas",
+    celular: true,
+  },
+  {
+    href: "/mapa",
+    rotulo: "Mapa",
+    icone: "mapa",
+    grupo: "trabalho",
+    pode: "verMapa",
+    celular: true,
+  },
+  {
+    href: "/importacao",
+    rotulo: "Importação",
+    icone: "importacao",
+    grupo: "gestao",
+    pode: "importar",
+  },
   {
     href: "/usuarios",
     rotulo: "Equipes e usuários",
+    icone: "equipes",
+    grupo: "gestao",
     pode: "gerenciarUsuarios",
   },
 ];
+const GRUPOS = [
+  ["trabalho", "Trabalho"],
+  ["gestao", "Gestão"],
+];
+
+// "Coordenação Exemplo" → "CE"
+function iniciais(nome = "") {
+  const partes = nome.trim().split(/\s+/).filter(Boolean);
+  const letras = [partes[0], partes.length > 1 ? partes.at(-1) : null]
+    .filter(Boolean)
+    .map((p) => p[0]);
+  return letras.join("").toUpperCase() || "?";
+}
 
 // Moldura das telas logadas: menu lateral (computador) e barra inferior (celular).
 // Cada perfil só vê no menu o que pode acessar.
@@ -58,34 +100,71 @@ export default function Layout({ titulo, exige, children }) {
       </Head>
       <div className="app">
         <aside className="sidebar">
-          <div className="marca">Base Territorial</div>
-          <nav>
-            {itens.map((i) => (
-              <Link
-                key={i.href}
-                href={i.href}
-                className={router.pathname === i.href ? "ativo" : ""}
-              >
-                {i.rotulo}
-                {i.href === "/demandas" && sessao.alertas_nao_lidos > 0 && (
-                  <span className="contador" title="Alertas de prazo">
-                    {sessao.alertas_nao_lidos}
-                  </span>
-                )}
-              </Link>
-            ))}
+          <div className="sidebar-marca">
+            <img src="/icons/icone.svg" alt="" width={34} height={34} />
+            <span>Base Territorial</span>
+          </div>
+          <nav aria-label="Menu principal">
+            {GRUPOS.map(([grupo, nome]) => {
+              const doGrupo = itens.filter((i) => i.grupo === grupo);
+              if (!doGrupo.length) return null;
+              return (
+                <div className="menu-grupo" key={grupo}>
+                  <div className="menu-grupo-nome">{nome}</div>
+                  {doGrupo.map((i) => {
+                    const ativo = router.pathname === i.href;
+                    return (
+                      <Link
+                        key={i.href}
+                        href={i.href}
+                        className={ativo ? "ativo" : ""}
+                        aria-current={ativo ? "page" : undefined}
+                      >
+                        <Icone nome={i.icone} />
+                        <span className="menu-rotulo">{i.rotulo}</span>
+                        {i.href === "/demandas" &&
+                          sessao.alertas_nao_lidos > 0 && (
+                            <span
+                              className="contador"
+                              title="Alertas de prazo não lidos"
+                              aria-label={`${sessao.alertas_nao_lidos} alertas de prazo não lidos`}
+                            >
+                              {sessao.alertas_nao_lidos > 99
+                                ? "99+"
+                                : sessao.alertas_nao_lidos}
+                            </span>
+                          )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              );
+            })}
           </nav>
-          <div className="rodape">
-            Perfil: <b>{sessao.usuario.papel_nome}</b>
-            <br />
-            {sessao.usuario.nome}
-            {sessao.usuario.equipe_nome
-              ? ` · ${sessao.usuario.equipe_nome}`
-              : ""}
-            <br />
-            {sessao.ambiente}
-            <br />
-            <button onClick={sair}>Sair</button>
+          <div className="sidebar-usuario">
+            <div className="usuario-linha">
+              <span className="avatar" aria-hidden="true">
+                {iniciais(sessao.usuario.nome)}
+              </span>
+              <div className="usuario-dados">
+                <b title={sessao.usuario.nome}>{sessao.usuario.nome}</b>
+                <span>
+                  {sessao.usuario.papel_nome}
+                  {sessao.usuario.equipe_nome
+                    ? `, ${sessao.usuario.equipe_nome}`
+                    : ""}
+                </span>
+              </div>
+            </div>
+            <div className="usuario-acoes">
+              {sessao.ambiente && sessao.ambiente !== "Produção" && (
+                <span className="selo-ambiente escuro">{sessao.ambiente}</span>
+              )}
+              <button className="botao-sair" onClick={sair}>
+                <Icone nome="sair" tamanho={18} />
+                Sair
+              </button>
+            </div>
           </div>
         </aside>
         <main className="conteudo">
@@ -98,18 +177,23 @@ export default function Layout({ titulo, exige, children }) {
             children
           )}
         </main>
-        <nav className="barra-inferior">
+        <nav className="barra-inferior" aria-label="Menu">
           {itens
             .filter((i) => i.celular)
-            .map((i) => (
-              <Link
-                key={i.href}
-                href={i.href}
-                className={router.pathname === i.href ? "ativo" : ""}
-              >
-                {i.rotulo}
-              </Link>
-            ))}
+            .map((i) => {
+              const ativo = router.pathname === i.href;
+              return (
+                <Link
+                  key={i.href}
+                  href={i.href}
+                  className={ativo ? "ativo" : ""}
+                  aria-current={ativo ? "page" : undefined}
+                >
+                  <Icone nome={i.icone} tamanho={22} />
+                  {i.rotulo}
+                </Link>
+              );
+            })}
         </nav>
       </div>
     </>
