@@ -1,8 +1,9 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/router";
 import Layout from "components/Layout.js";
 import { useSessao } from "components/Sessao.js";
 import { api, fmt, cpfValido } from "components/cliente.js";
+import Carregando from "components/Carregando.js";
 
 const VAZIO = {
   nome: "",
@@ -25,7 +26,7 @@ function paraForm(p) {
   return {
     nome: p.nome || "",
     cpf: p.cpf ? fmt.cpf(p.cpf) : "",
-    rg: p.rg || "",
+    rg: fmt.rg(p.rg),
     telefone: p.telefone || "",
     telefone2: p.telefone2 || "",
     data_nascimento: p.data_nascimento || "",
@@ -39,6 +40,26 @@ function paraForm(p) {
   };
 }
 
+// Valor no histórico de edição (RG formatado como na ficha)
+function valorHistorico(campo, v) {
+  if (v === null || v === undefined || v === "") return "vazio";
+  return campo === "rg" ? fmt.rg(String(v)) : String(v);
+}
+
+// Telefone mostrado na lista: o telefone 2 quando foi ele que bateu com a busca.
+function telefoneDaLista(r, busca) {
+  const digitos = busca.replace(/\D/g, "");
+  const bateuNo2 =
+    digitos.length >= 3 &&
+    r.telefone2 &&
+    r.telefone2.replace(/\D/g, "").includes(digitos) &&
+    !(r.telefone || "").replace(/\D/g, "").includes(digitos);
+  const tel = bateuNo2 ? r.telefone2 : r.telefone || r.telefone2;
+  if (!tel) return "sem telefone";
+  const curto = tel.replace("+55 ", "(").replace(/^\((\d\d) /, "($1) ");
+  return bateuNo2 ? `${curto} (tel. 2)` : curto;
+}
+
 // Tela 2 · Cadastros: busca por nome, CPF ou telefone; edição e histórico da edição.
 export default function Cadastros() {
   const { sessao } = useSessao() || {};
@@ -47,6 +68,8 @@ export default function Cadastros() {
   const [busca, setBusca] = useState("");
   const [resultados, setResultados] = useState([]);
   const [total, setTotal] = useState(null);
+  const [buscando, setBuscando] = useState(true);
+  const ultimaBusca = useRef(0); // só a busca mais recente atualiza a lista
   const [selecionado, setSelecionado] = useState(null); // {pessoa, historico, cadastros, demandas}
   const [form, setForm] = useState(null);
   const [novo, setNovo] = useState(false);
@@ -60,9 +83,16 @@ export default function Cadastros() {
   }, [sessao]);
 
   const buscar = useCallback(async (q) => {
-    const r = await api(`/pessoas?q=${encodeURIComponent(q)}&limite=50`);
-    setResultados(r.resultados);
-    setTotal(r.total_visivel);
+    const esta = ++ultimaBusca.current;
+    setBuscando(true);
+    try {
+      const r = await api(`/pessoas?q=${encodeURIComponent(q)}&limite=50`);
+      if (esta !== ultimaBusca.current) return; // chegou depois de uma busca mais nova
+      setResultados(r.resultados);
+      setTotal(r.total_visivel);
+    } finally {
+      if (esta === ultimaBusca.current) setBuscando(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -187,9 +217,13 @@ export default function Cadastros() {
       >
         <div className="lista-itens">
           <div className="topo">
-            {resultados.length === 50
-              ? "50+ resultados (refine a busca)"
-              : `${resultados.length} resultados`}
+            {buscando
+              ? "Buscando…"
+              : resultados.length === 50
+                ? "50+ resultados (refine a busca)"
+                : resultados.length === 1
+                  ? "1 resultado"
+                  : `${resultados.length} resultados`}
           </div>
           {resultados.map((r) => (
             <button
@@ -199,17 +233,15 @@ export default function Cadastros() {
             >
               <div className="t">{tituloNome(r.nome)}</div>
               <div className="d">
-                {r.bairro} ·{" "}
-                {r.telefone
-                  ? r.telefone
-                      .replace("+55 ", "(")
-                      .replace(/^\((\d\d) /, "($1) ")
-                  : "sem telefone"}{" "}
-                · {(r.origens || []).join(", ")}
+                {r.bairro} · {telefoneDaLista(r, busca)} ·{" "}
+                {(r.origens || []).join(", ")}
               </div>
             </button>
           ))}
-          {!resultados.length && (
+          {buscando && !resultados.length && (
+            <Carregando texto="Buscando cadastros…" />
+          )}
+          {!buscando && !resultados.length && (
             <div className="vazio">Nenhum cadastro encontrado.</div>
           )}
         </div>
@@ -499,9 +531,9 @@ export default function Cadastros() {
                   {ev.tipo === "edicao" && (
                     <div className="d">
                       <span className="riscado">
-                        {String(ev.antes ?? "vazio")}
+                        {valorHistorico(ev.campo, ev.antes)}
                       </span>{" "}
-                      → {String(ev.depois ?? "vazio")}
+                      → {valorHistorico(ev.campo, ev.depois)}
                     </div>
                   )}
                 </div>

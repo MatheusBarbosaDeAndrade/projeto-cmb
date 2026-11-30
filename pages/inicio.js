@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Layout from "components/Layout.js";
+import Carregando from "components/Carregando.js";
 import { useSessao } from "components/Sessao.js";
 import { api, fmt } from "components/cliente.js";
 
@@ -84,6 +85,7 @@ export default function Inicio() {
 
         <div className="card">
           <h2>Últimos envios do Kobo</h2>
+          {!d && <Carregando texto="Carregando envios…" />}
           {d?.ultimos_envios.map((e) => (
             <div
               key={e.id}

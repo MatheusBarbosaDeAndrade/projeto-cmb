@@ -41,6 +41,7 @@ async function historico(id) {
       for (const campo of Object.keys(a.depois || {})) {
         eventos.push({
           tipo: "edicao",
+          campo,
           titulo: `${rotulo(campo)} alterado`,
           data: a.data,
           autor: a.usuario ? `${a.usuario} (${PAPEIS[a.papel]})` : "sistema",

@@ -78,6 +78,18 @@ export const fmt = {
     c && c.length === 11
       ? `${c.slice(0, 3)}.${c.slice(3, 6)}.${c.slice(6, 9)}-${c.slice(9)}`
       : c || "",
+  // RG só para exibição (guardado sem pontuação). Não há formato nacional:
+  // 12.345.678-9 (8 ou mais dígitos), 1.234.567 (até 7) ou MG-12.345.678 (com UF).
+  rg: (v) => {
+    if (!v) return "";
+    const m = /^([A-Z]{2})?(\d+)([\dX])$/.exec(String(v));
+    if (!m) return String(v);
+    const [, uf, corpo, ultimo] = m;
+    const pontos = (s) => s.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    if (uf) return `${uf}-${pontos(corpo + ultimo)}`;
+    if (corpo.length + 1 >= 8) return `${pontos(corpo)}-${ultimo}`;
+    return pontos(corpo + ultimo);
+  },
   // Data "AAAA-MM-DD" sem fuso (prazo)
   prazo: (s) =>
     s ? `${String(s).slice(8, 10)}/${String(s).slice(5, 7)}` : "—",

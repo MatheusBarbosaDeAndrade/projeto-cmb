@@ -3,24 +3,14 @@ import Head from "next/head";
 import { api } from "components/cliente.js";
 import { inicioDoPapel } from "components/Sessao.js";
 
-const PAPEIS = [
-  [
-    "Coordenação",
-    "Toda a base, todas as demandas, mapa completo. Importa, exporta, gerencia usuários.",
-  ],
-  [
-    "Assessor",
-    "Cadastros e todas as demandas. Registra, encaminha, dá retorno ao cidadão.",
-  ],
-  [
-    "Guerreiro",
-    "Só a própria equipe. Cadastra, abre demandas, vê o mapa agregado.",
-  ],
-  ["Formiguinha", "Só o que ela mesma cadastrou."],
-];
+// O selo de ambiente usa a mesma variável AMBIENTE do servidor que o menu
+// lateral usa (ver /api/v1/me). Em produção, com AMBIENTE=Produção, o selo some.
+export function getServerSideProps() {
+  return { props: { ambiente: process.env.AMBIENTE || "Homologação" } };
+}
 
 // Login com dois fatores: e-mail + senha, depois o código de 6 dígitos do app autenticador.
-export default function Login() {
+export default function Login({ ambiente }) {
   const [etapa, setEtapa] = useState(1);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -28,6 +18,7 @@ export default function Login() {
   const [configurar, setConfigurar] = useState(null);
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [verSenha, setVerSenha] = useState(false);
   const refs = useRef([]);
 
   async function continuar(e) {
@@ -94,11 +85,18 @@ export default function Login() {
       <div className="login-pagina">
         {etapa === 1 ? (
           <form className="login-card" onSubmit={continuar}>
+            <div className="marca">
+              <img src="/icons/icone.svg" alt="" width={40} height={40} />
+              <div>
+                <b>Base Territorial</b>
+                <small className="muted">Acesso restrito à equipe</small>
+              </div>
+              {ambiente && ambiente !== "Produção" && (
+                <span className="selo-ambiente">{ambiente}</span>
+              )}
+            </div>
             <div className="etapa">ETAPA 1 DE 2</div>
-            <h1>Entrar na Base Territorial</h1>
-            <p className="muted" style={{ marginTop: 0 }}>
-              Ambiente de homologação
-            </p>
+            <h1>Entrar</h1>
             <div className="grade" style={{ gap: 14 }}>
               <label className="campo">
                 <span>E-mail</span>
@@ -113,18 +111,31 @@ export default function Login() {
               </label>
               <label className="campo">
                 <span>Senha</span>
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  value={senha}
-                  onChange={(e) => setSenha(e.target.value)}
-                  required
-                />
+                <div className="senha-campo">
+                  <input
+                    type={verSenha ? "text" : "password"}
+                    autoComplete="current-password"
+                    value={senha}
+                    onChange={(e) => setSenha(e.target.value)}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="btn pequeno"
+                    onClick={() => setVerSenha((v) => !v)}
+                    aria-label={verSenha ? "Esconder senha" : "Mostrar senha"}
+                  >
+                    {verSenha ? "Esconder" : "Mostrar"}
+                  </button>
+                </div>
               </label>
               {erro && <div className="erro-msg">{erro}</div>}
               <button className="btn primario grande" disabled={enviando}>
-                Continuar
+                {enviando ? "Verificando…" : "Continuar"}
               </button>
+              <p className="muted ajuda">
+                Problemas para entrar? Fale com a coordenação.
+              </p>
             </div>
           </form>
         ) : (
@@ -197,17 +208,6 @@ export default function Login() {
             </button>
           </form>
         )}
-        <div className="papeis-card">
-          <h2 style={{ fontSize: 22 }}>
-            Depois do login, cada perfil vê só o que deve
-          </h2>
-          {PAPEIS.map(([nome, desc]) => (
-            <div className="papel" key={nome}>
-              <b>{nome}</b>
-              <span>{desc}</span>
-            </div>
-          ))}
-        </div>
       </div>
     </>
   );

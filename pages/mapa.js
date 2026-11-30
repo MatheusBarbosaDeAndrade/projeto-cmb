@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import Layout from "components/Layout.js";
+import Carregando from "components/Carregando.js";
 import { useSessao } from "components/Sessao.js";
 import { api, fmt } from "components/cliente.js";
 
@@ -67,6 +68,8 @@ export default function Mapa() {
   const [dados, setDados] = useState(null);
   const [bairroSel, setBairroSel] = useState(null);
   const [ficha, setFicha] = useState(null);
+  const [carregandoMapa, setCarregandoMapa] = useState(true);
+  const [carregandoFicha, setCarregandoFicha] = useState(false);
   const [erro, setErro] = useState("");
   const mapaRef = useRef(null);
   const divRef = useRef(null);
@@ -126,18 +129,30 @@ export default function Mapa() {
   // Carrega os bairros com os filtros
   useEffect(() => {
     if (!sessao || !f.origens) return;
+    let atual = true; // vira false quando os filtros mudam de novo
     setErro("");
+    setCarregandoMapa(true);
     api(`/mapa/bairros?${qs}`)
-      .then(setDados)
-      .catch((e) => setErro(e.message));
+      .then((d) => atual && setDados(d))
+      .catch((e) => atual && setErro(e.message))
+      .finally(() => atual && setCarregandoMapa(false));
+    return () => {
+      atual = false;
+    };
   }, [qs, sessao, f.origens]);
 
   // Ficha do bairro
   useEffect(() => {
     if (!bairroSel) return;
+    let atual = true;
+    setCarregandoFicha(true);
     api(`/mapa/bairros/${bairroSel}?${qs}`)
-      .then(setFicha)
-      .catch(() => {});
+      .then((d) => atual && setFicha(d))
+      .catch(() => {})
+      .finally(() => atual && setCarregandoFicha(false));
+    return () => {
+      atual = false;
+    };
   }, [bairroSel, qs]);
 
   // Inicializa o MapLibre (OpenStreetMap)
@@ -767,6 +782,11 @@ export default function Mapa() {
         id="grade-mapa"
       >
         <div className="mapa-area">
+          {carregandoMapa && (
+            <div className="mapa-carregando">
+              <Carregando texto="Carregando dados do mapa…" />
+            </div>
+          )}
           <div
             style={{
               display: "flex",
@@ -885,7 +905,7 @@ export default function Mapa() {
           </div>
         </div>
 
-        <Ficha ficha={ficha} pode={pode} />
+        <Ficha ficha={ficha} pode={pode} carregando={carregandoFicha} />
       </div>
 
       <div className="card" style={{ marginTop: 18 }}>
@@ -993,7 +1013,13 @@ function popupPontos(mapa, id, html) {
   });
 }
 
-function Ficha({ ficha, pode }) {
+function Ficha({ ficha, pode, carregando }) {
+  if (carregando && !ficha)
+    return (
+      <div className="card ficha">
+        <Carregando texto="Carregando ficha do bairro…" />
+      </div>
+    );
   if (!ficha)
     return (
       <div className="card ficha">
@@ -1007,7 +1033,7 @@ function Ficha({ ficha, pode }) {
     ficha.cadastros_por_origem.reduce((s, o) => s + o.n, 0) || 1;
   const c = ficha.cadastros;
   return (
-    <div className="card ficha">
+    <div className="card ficha" aria-busy={carregando || undefined}>
       <div
         style={{
           display: "flex",

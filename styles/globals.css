@@ -589,29 +589,6 @@ table.tabela {
   border-color: var(--primaria);
   outline: none;
 }
-.papeis-card {
-  background: var(--sidebar);
-  color: #fff;
-  border-radius: 18px;
-  padding: 30px;
-  max-width: 440px;
-  width: 100%;
-}
-.papeis-card .papel {
-  border: 1px solid #2c3340;
-  border-radius: 10px;
-  padding: 14px 16px;
-  margin-top: 14px;
-}
-.papeis-card .papel b {
-  display: block;
-  font-size: 17px;
-}
-.papeis-card .papel span {
-  color: var(--sidebar-texto);
-  font-size: 14px;
-}
-
 /* ---------- mapa ---------- */
 .mapa-area {
   background: #dfe5ec;
@@ -737,4 +714,89 @@ table.tabela {
   .passos {
     grid-template-columns: repeat(3, 1fr);
   }
+}
+
+/* ---------- carregando ---------- */
+.carregando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.girando {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--borda);
+  border-top-color: var(--primaria);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+  flex: none;
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .girando {
+    animation-duration: 2.4s;
+  }
+}
+.mapa-area {
+  position: relative;
+}
+.mapa-carregando {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  background: var(--card);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.15);
+}
+.ficha[aria-busy="true"] {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+.mapa-carregando .carregando {
+  padding: 8px 16px;
+  color: var(--texto);
+}
+
+/* ---------- login: marca, ambiente e senha ---------- */
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.marca b {
+  display: block;
+  font-size: 16px;
+}
+.marca small {
+  font-size: 13px;
+}
+.selo-ambiente {
+  margin-left: auto;
+  background: var(--alerta-fundo);
+  color: var(--alerta-texto);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.senha-campo {
+  display: flex;
+  gap: 8px;
+}
+.senha-campo input {
+  flex: 1;
+  min-width: 0;
+}
+.login-card .ajuda {
+  font-size: 13px;
+  text-align: center;
+  margin: 4px 0 0;
 }

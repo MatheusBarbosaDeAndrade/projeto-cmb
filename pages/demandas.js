@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/router";
 import Layout from "components/Layout.js";
+import Carregando from "components/Carregando.js";
 import { useSessao } from "components/Sessao.js";
 import { api, fmt, arquivoParaBase64 } from "components/cliente.js";
 
@@ -173,7 +174,9 @@ export default function Demandas() {
             }
           >
             <div className="rotulo">{rot}</div>
-            <div className="numero">{fmt.num(p?.por_status[k] ?? 0)}</div>
+            <div className="numero">
+              {p ? fmt.num(p.por_status[k] ?? 0) : "—"}
+            </div>
             {k === "resolvida" && (
               <div className="fraco">
                 tempo médio {p?.tempo_medio_resolucao_dias ?? "—"} dias
@@ -256,6 +259,7 @@ export default function Demandas() {
           className="lista-itens"
           style={{ maxHeight: 760, overflowY: "auto" }}
         >
+          {!dados && <Carregando texto="Carregando demandas…" />}
           {dados?.demandas.map((x) => {
             const pr = prazoRotulo(x);
             return (
