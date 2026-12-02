@@ -7,7 +7,9 @@ import { api, fmt, cpfValido } from "components/cliente.js";
 const VAZIO = {
   nome: "",
   cpf: "",
+  rg: "",
   telefone: "",
+  telefone2: "",
   data_nascimento: "",
   email: "",
   endereco: "",
@@ -23,7 +25,9 @@ function paraForm(p) {
   return {
     nome: p.nome || "",
     cpf: p.cpf ? fmt.cpf(p.cpf) : "",
+    rg: p.rg || "",
     telefone: p.telefone || "",
+    telefone2: p.telefone2 || "",
     data_nascimento: p.data_nascimento || "",
     email: p.email || "",
     endereco: p.endereco || "",
@@ -69,10 +73,10 @@ export default function Cadastros() {
 
   const abrir = useCallback(async (id) => {
     setMsg(null);
-    setNovo(false);
     const r = await api(`/pessoas/${id}`);
     setSelecionado(r);
     setForm(paraForm(r.pessoa));
+    setNovo(false);
   }, []);
 
   useEffect(() => {
@@ -275,11 +279,30 @@ export default function Cadastros() {
                   )}
                 </label>
                 <label className="campo">
-                  <span>Telefone</span>
+                  <span>Telefone 1</span>
                   <input
                     value={form.telefone}
                     onChange={set("telefone")}
                     placeholder="+55 91 9XXXX-XXXX"
+                    disabled={somenteLeitura}
+                  />
+                  <small>Normalizado automaticamente</small>
+                </label>
+                <label className="campo">
+                  <span>RG</span>
+                  <input
+                    value={form.rg}
+                    onChange={set("rg")}
+                    placeholder="Somente números e letras"
+                    disabled={somenteLeitura}
+                  />
+                </label>
+                <label className="campo">
+                  <span>Telefone 2 (celular ou fixo)</span>
+                  <input
+                    value={form.telefone2}
+                    onChange={set("telefone2")}
+                    placeholder="+55 91 3XXX-XXXX"
                     disabled={somenteLeitura}
                   />
                   <small>Normalizado automaticamente</small>

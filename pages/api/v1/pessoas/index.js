@@ -65,6 +65,8 @@ export default rota({
         throw new ErroHttp(400, "CPF inválido (dígito verificador)");
       if (problemas.includes("telefone_invalido"))
         throw new ErroHttp(400, "Telefone inválido");
+      if (problemas.includes("telefone2_invalido"))
+        throw new ErroHttp(400, "Telefone 2 inválido");
       if (problemas.includes("data_invalida"))
         throw new ErroHttp(400, "Data de nascimento inválida");
       if (!dados.bairro_id)

@@ -8,7 +8,7 @@ async function carregar(id, usuario) {
   const params = [id];
   const escopo = escopoPessoa(usuario, params);
   const { rows } = await database.query(
-    `SELECT p.id, p.nome, p.cpf, to_char(p.data_nascimento, 'YYYY-MM-DD') AS data_nascimento, p.telefone, p.email, p.endereco, p.cep,
+    `SELECT p.id, p.nome, p.cpf, to_char(p.data_nascimento, 'YYYY-MM-DD') AS data_nascimento, p.telefone, p.telefone2, p.rg, p.email, p.endereco, p.cep,
             p.bairro_id, b.nome_oficial AS bairro, p.zona, p.secao, p.guerreiro_id, p.geocodificacao,
             ST_Y(p.geom) AS lat, ST_X(p.geom) AS lon, p.criado_em, p.atualizado_em
        FROM pessoa p JOIN bairro b ON b.id = p.bairro_id
@@ -79,8 +79,10 @@ async function historico(id) {
 const ROTULOS = {
   nome: "Nome",
   cpf: "CPF",
+  rg: "RG",
   data_nascimento: "Data de nascimento",
-  telefone: "Telefone",
+  telefone: "Telefone 1",
+  telefone2: "Telefone 2",
   email: "E-mail",
   endereco: "Endereço",
   cep: "CEP",
