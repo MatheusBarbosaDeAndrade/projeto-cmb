@@ -5,6 +5,10 @@
   --sidebar: #141820;
   --sidebar-ativo: #2a303c;
   --sidebar-texto: #c9ced8;
+  --sidebar-fraco: #8a92a3;
+  --sidebar-linha: #262c38;
+  --sidebar-hover: #1c212b;
+  --sidebar-destaque: #6b9ee0;
   --texto: #16191f;
   --texto-2: #4d5462;
   --texto-3: #7a8190;
@@ -78,61 +82,162 @@ h3 {
   min-height: 100vh;
 }
 .sidebar {
-  width: 220px;
+  width: 240px;
   flex-shrink: 0;
   background: var(--sidebar);
   color: #fff;
   display: flex;
   flex-direction: column;
-  padding: 22px 14px;
+  padding: 20px 12px 16px;
   position: sticky;
   top: 0;
   height: 100vh;
+  overflow-y: auto;
 }
-.sidebar .marca {
+.sidebar-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 10px 20px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--sidebar-linha);
   font-weight: 700;
-  font-size: 18px;
-  padding: 4px 12px 28px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+.sidebar-marca img {
+  border-radius: 8px;
+  flex: none;
 }
 .sidebar nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 18px;
+  padding-top: 10px;
+}
+.menu-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.menu-grupo-nome {
+  color: var(--sidebar-fraco);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 0 12px 6px;
 }
 .sidebar nav a {
+  position: relative;
   color: var(--sidebar-texto);
   text-decoration: none;
-  padding: 10px 12px;
+  padding: 9px 12px;
   border-radius: 8px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 12px;
+  font-size: 14.5px;
+}
+.sidebar nav a .icone {
+  flex: none;
+  color: var(--sidebar-fraco);
+}
+.menu-rotulo {
+  flex: 1;
+  min-width: 0;
 }
 .sidebar nav a:hover {
-  background: #1e232d;
+  background: var(--sidebar-hover);
+  color: #fff;
+}
+.sidebar nav a:hover .icone {
+  color: var(--sidebar-texto);
 }
 .sidebar nav a.ativo {
   background: var(--sidebar-ativo);
   color: #fff;
   font-weight: 600;
 }
-.sidebar .rodape {
+.sidebar nav a.ativo .icone {
+  color: var(--sidebar-destaque);
+}
+.sidebar nav a.ativo::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--sidebar-destaque);
+}
+.sidebar a:focus-visible,
+.sidebar button:focus-visible {
+  outline: 2px solid var(--sidebar-destaque);
+  outline-offset: 2px;
+}
+.sidebar-usuario {
   margin-top: auto;
-  font-size: 13px;
-  color: var(--sidebar-texto);
-  padding: 0 12px;
+  padding: 14px 6px 0;
+  border-top: 1px solid var(--sidebar-linha);
 }
-.sidebar .rodape b {
+.usuario-linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sidebar-ativo);
   color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
 }
-.sidebar .rodape button {
+.usuario-dados {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.usuario-dados b {
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.usuario-dados span {
+  color: var(--sidebar-fraco);
+  font-size: 12.5px;
+}
+.usuario-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+.botao-sair {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
   background: none;
-  border: 0;
+  border: 1px solid var(--sidebar-linha);
+  border-radius: 8px;
   color: var(--sidebar-texto);
-  padding: 0;
-  margin-top: 8px;
+  padding: 6px 10px;
+  font-size: 13.5px;
   cursor: pointer;
-  text-decoration: underline;
+}
+.botao-sair:hover {
+  background: var(--sidebar-hover);
+  color: #fff;
 }
 .contador {
   background: var(--perigo);
@@ -589,29 +694,6 @@ table.tabela {
   border-color: var(--primaria);
   outline: none;
 }
-.papeis-card {
-  background: var(--sidebar);
-  color: #fff;
-  border-radius: 18px;
-  padding: 30px;
-  max-width: 440px;
-  width: 100%;
-}
-.papeis-card .papel {
-  border: 1px solid #2c3340;
-  border-radius: 10px;
-  padding: 14px 16px;
-  margin-top: 14px;
-}
-.papeis-card .papel b {
-  display: block;
-  font-size: 17px;
-}
-.papeis-card .papel span {
-  color: var(--sidebar-texto);
-  font-size: 14px;
-}
-
 /* ---------- mapa ---------- */
 .mapa-area {
   background: #dfe5ec;
@@ -715,11 +797,14 @@ table.tabela {
   }
   .barra-inferior a {
     flex: 1;
-    text-align: center;
-    padding: 14px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 9px 4px 10px;
     text-decoration: none;
     color: var(--texto-2);
-    font-size: 14px;
+    font-size: 12.5px;
   }
   .barra-inferior a.ativo {
     color: var(--primaria);
@@ -737,4 +822,94 @@ table.tabela {
   .passos {
     grid-template-columns: repeat(3, 1fr);
   }
+}
+
+/* ---------- carregando ---------- */
+.carregando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.girando {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--borda);
+  border-top-color: var(--primaria);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+  flex: none;
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .girando {
+    animation-duration: 2.4s;
+  }
+}
+.mapa-area {
+  position: relative;
+}
+.mapa-carregando {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  background: var(--card);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.15);
+}
+.ficha[aria-busy="true"] {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+.mapa-carregando .carregando {
+  padding: 8px 16px;
+  color: var(--texto);
+}
+
+/* ---------- login: marca, ambiente e senha ---------- */
+.login-marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.login-marca b {
+  display: block;
+  font-size: 16px;
+}
+.login-marca small {
+  font-size: 13px;
+}
+.selo-ambiente {
+  margin-left: auto;
+  background: var(--alerta-fundo);
+  color: var(--alerta-texto);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.selo-ambiente.escuro {
+  margin-left: 0;
+  background: rgba(253, 227, 208, 0.12);
+  color: #f6c7a6;
+}
+.senha-campo {
+  display: flex;
+  gap: 8px;
+}
+.senha-campo input {
+  flex: 1;
+  min-width: 0;
+}
+.login-card .ajuda {
+  font-size: 13px;
+  text-align: center;
+  margin: 4px 0 0;
 }

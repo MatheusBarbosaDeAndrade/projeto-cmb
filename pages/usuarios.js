@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import Layout from "components/Layout.js";
+import Carregando from "components/Carregando.js";
 import { useSessao } from "components/Sessao.js";
 import { api } from "components/cliente.js";
 
@@ -85,6 +86,13 @@ export default function Usuarios() {
               </tr>
             </thead>
             <tbody>
+              {!d && (
+                <tr>
+                  <td colSpan={7}>
+                    <Carregando texto="Carregando usuários…" />
+                  </td>
+                </tr>
+              )}
               {d?.usuarios.map((u) => (
                 <tr key={u.id} style={{ opacity: u.ativo ? 1 : 0.5 }}>
                   <td>

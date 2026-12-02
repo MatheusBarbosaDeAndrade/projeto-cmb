@@ -7,7 +7,7 @@ import { geocodificarPessoasPendentes } from "lib/geocodificacao.js";
 import { atualizarViews } from "lib/views.js";
 
 export default rota({
-  // Busca por nome, CPF ou telefone (do mais recente ao mais antigo)
+  // Busca por nome, CPF, telefone 1 ou telefone 2 (do mais recente ao mais antigo)
   GET: {
     capacidade: "verCadastros",
     fn: async (req, res, { usuario }) => {
@@ -26,7 +26,9 @@ export default rota({
         params.push(
           `%${digitos.length > 9 && digitos.startsWith("55") ? digitos.slice(2) : digitos}%`,
         );
-        filtro = `(p.cpf LIKE $${i} || '%' OR regexp_replace(p.telefone, '\\D', '', 'g') LIKE $${i + 1})`;
+        filtro = `(p.cpf LIKE $${i} || '%'
+                   OR regexp_replace(p.telefone, '\\D', '', 'g') LIKE $${i + 1}
+                   OR regexp_replace(p.telefone2, '\\D', '', 'g') LIKE $${i + 1})`;
       } else if (termo) {
         params.push(`%${termo}%`);
         filtro = `unaccent(p.nome) ILIKE unaccent($${params.length})`;
@@ -37,7 +39,7 @@ export default rota({
       }
       const limite = Math.min(inteiro(req.query.limite, 50), 200);
       const { rows } = await database.query(
-        `SELECT p.id, p.nome, p.telefone, p.cpf IS NOT NULL AS tem_cpf, b.nome_oficial AS bairro,
+        `SELECT p.id, p.nome, p.telefone, p.telefone2, p.cpf IS NOT NULL AS tem_cpf, b.nome_oficial AS bairro,
                 (SELECT array_agg(DISTINCT o.nome) FROM cadastro c JOIN origem o ON o.id = c.origem_id WHERE c.pessoa_id = p.id) AS origens,
                 (SELECT max(c.data_cadastro) FROM cadastro c WHERE c.pessoa_id = p.id) AS ultimo_cadastro
            FROM pessoa p JOIN bairro b ON b.id = p.bairro_id

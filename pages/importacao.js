@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import Layout from "components/Layout.js";
+import Carregando from "components/Carregando.js";
 import { useSessao } from "components/Sessao.js";
 import { api, fmt, arquivoParaBase64 } from "components/cliente.js";
 
@@ -100,7 +101,9 @@ export default function Importacao() {
           <div className="muted">
             {ex
               ? `Execução #${ex.id} · ${new Date(ex.concluida_em).toLocaleString("pt-BR", { timeZone: "America/Belem" })}${ex.usuario ? ` · ${ex.usuario}` : " · script"}`
-              : "Nenhuma execução ainda"}{" "}
+              : dados
+                ? "Nenhuma execução ainda"
+                : "Carregando…"}{" "}
             · script reexecutável: mesmo resultado a cada rodada
             {r?.fonte_dos_dados === "exemplo (fictício)" && (
               <span className="etiqueta laranja" style={{ marginLeft: 8 }}>
@@ -129,6 +132,7 @@ export default function Importacao() {
         </div>
       )}
 
+      {!dados && <Carregando texto="Carregando relatório da migração…" />}
       {r && (
         <>
           <div
