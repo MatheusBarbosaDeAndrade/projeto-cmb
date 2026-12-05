@@ -2,3 +2,6 @@ node_modules
 .next
 data
 lib/dados/*.geojson
+
+# Skills de agentes instaladas de fontes externas (versão fixada em skills-lock.json)
+.agents
