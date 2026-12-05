@@ -25,6 +25,8 @@ export async function api(caminho, { metodo = "GET", corpo, ...resto } = {}) {
       typeof window !== "undefined" &&
       !caminho.startsWith("/auth")
     ) {
+      // Fora do React (sem router); a recarga completa descarta a sessão expirada.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/login";
     }
     throw new ErroApi(resp.status, dados?.erro || `Erro ${resp.status}`);

@@ -86,6 +86,8 @@ export default function Login({ ambiente }) {
         {etapa === 1 ? (
           <form className="login-card" onSubmit={continuar}>
             <div className="login-marca">
+              {/* SVG estático: não há o que otimizar com next/image */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/icons/icone.svg" alt="" width={40} height={40} />
               <div>
                 <b>Base Territorial</b>

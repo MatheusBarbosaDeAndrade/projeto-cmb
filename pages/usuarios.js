@@ -35,8 +35,8 @@ export default function Usuarios() {
 
   const carregar = useCallback(async () => setD(await api("/usuarios")), []);
   useEffect(() => {
-    if (sessao?.pode.gerenciarUsuarios) carregar();
-  }, [sessao, carregar]);
+    if (sessao?.pode.gerenciarUsuarios) api("/usuarios").then(setD);
+  }, [sessao]);
 
   async function enviar(metodo, corpo, ok) {
     setMsg(null);
