@@ -6,7 +6,7 @@ Feito a partir do _Direcionamento técnico — app de cadastros e mapa eleitoral
 
 ## Rodar localmente
 
-Requisitos: Docker e Node ≥ 20.9 (`nvm use` usa o `.nvmrc`).
+Requisitos: Docker e Node ≥ 22.22.1 para desenvolver (o hook de pre-commit usa o lint-staged, que exige essa versão; `nvm use` pega a do `.nvmrc`). O app em si roda com Node ≥ 20.9.
 
 ```bash
 npm install
@@ -53,6 +53,12 @@ O login tem **dois fatores**: depois da senha, o código de 6 dígitos do app au
 | `npm run kobo:simular -- [url]`  | Manda um envio de teste para o webhook (ensaio sem celular)         |
 | `npm run alertas`                | Job diário: alertas de demandas paradas além do prazo               |
 | `npm test`                       | Testes (unidade + integração; a integração exige `npm run dev`)     |
+
+### Hook de pre-commit
+
+O `npm install` ativa o hook (Husky, via script `prepare`). A cada `git commit`, o lint-staged ([.lintstagedrc.json](.lintstagedrc.json)) verifica **só os arquivos staged**: ESLint sem nenhum aviso (`--max-warnings=0`) nos `.js/.jsx/.mjs/.cjs` e `prettier --check` em todos os arquivos que o Prettier reconhece. Ele só verifica, não corrige: se o commit for barrado, rode `npm run lint:fix` / `npm run lint:eslint:fix`, faça `git add` de novo e repita o commit. Alterações não staged são ignoradas e preservadas.
+
+Se o hook falhar com `util.styleText is not a function`, o Git está usando um Node antigo. Ajuste o padrão do nvm (`nvm alias default lts/krypton`). Para clientes Git gráficos, carregue o nvm em `~/.config/husky/init.sh`. Para pular o hook uma vez: `git commit -n`. Em CI: `HUSKY=0`.
 
 ## Documentação
 

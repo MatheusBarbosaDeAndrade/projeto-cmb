@@ -27,7 +27,8 @@
     "lint:eslint:check": "eslint .",
     "lint:eslint:fix": "eslint --fix .",
     "test": "jest --runInBand",
-    "test:watch": "jest --watchAll"
+    "test:watch": "jest --watchAll",
+    "prepare": "husky"
   },
   "repository": {
     "type": "git",
@@ -50,7 +51,9 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.4",
     "eslint-config-prettier": "^10.1.9",
+    "husky": "^9.1.7",
     "jest": "^30.5.2",
+    "lint-staged": "^17.6.3",
     "prettier": "^3.9.10"
   },
   "type": "module",
