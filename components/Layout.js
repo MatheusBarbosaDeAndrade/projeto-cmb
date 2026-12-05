@@ -88,6 +88,8 @@ export default function Layout({ titulo, exige, children }) {
 
   async function sair() {
     await api("/auth/sair", { metodo: "POST" });
+    // Recarga completa de propósito: descarta todo o estado da sessão encerrada.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.href = "/login";
   }
 
@@ -101,6 +103,8 @@ export default function Layout({ titulo, exige, children }) {
       <div className="app">
         <aside className="sidebar">
           <div className="sidebar-marca">
+            {/* SVG estático: não há o que otimizar com next/image */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icons/icone.svg" alt="" width={34} height={34} />
             <span>Base Territorial</span>
           </div>

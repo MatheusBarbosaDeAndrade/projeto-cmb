@@ -43,8 +43,10 @@ async function end() {
   }
 }
 
-export default {
+const database = {
   query,
   transaction,
   end,
 };
+
+export default database;

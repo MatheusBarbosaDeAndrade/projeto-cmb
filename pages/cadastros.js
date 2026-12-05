@@ -101,17 +101,23 @@ export default function Cadastros() {
     return () => clearTimeout(t);
   }, [busca, sessao, buscar]);
 
-  const abrir = useCallback(async (id) => {
+  const mostrar = useCallback((r) => {
     setMsg(null);
-    const r = await api(`/pessoas/${id}`);
     setSelecionado(r);
     setForm(paraForm(r.pessoa));
     setNovo(false);
   }, []);
 
+  const abrir = useCallback(
+    async (id) => mostrar(await api(`/pessoas/${id}`)),
+    [mostrar],
+  );
+
   useEffect(() => {
     if (sessao && router.query.id)
-      abrir(router.query.id).catch((e) => setMsg({ erro: e.message }));
+      api(`/pessoas/${router.query.id}`)
+        .then(mostrar)
+        .catch((e) => setMsg({ erro: e.message }));
     if (sessao && router.query.novo) iniciarNovo();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessao, router.query.id, router.query.novo]);
@@ -180,6 +186,8 @@ export default function Cadastros() {
         </h1>
         <div className="acoes">
           {pode.exportar && (
+            // Download da API: precisa de navegação comum, não de <Link />.
+            // eslint-disable-next-line @next/next/no-html-link-for-pages
             <a className="btn" href="/api/v1/pessoas/exportar">
               Exportar CSV
             </a>

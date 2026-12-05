@@ -57,20 +57,24 @@ export default function Demandas() {
     if (sessao) api("/listas").then(setListas);
   }, [sessao]);
 
-  const carregar = useCallback(async () => {
-    const qs = new URLSearchParams(
-      Object.entries(filtro).filter(([, v]) => v),
-    ).toString();
-    setDados(await api(`/demandas?${qs}`));
-  }, [filtro]);
+  const carregar = useCallback(
+    async () => setDados(await buscarDemandas(filtro)),
+    [filtro],
+  );
 
   useEffect(() => {
-    if (sessao) carregar().catch(() => {});
-  }, [sessao, carregar]);
+    if (!sessao) return;
+    let atual = true; // vira false quando o filtro muda de novo
+    buscarDemandas(filtro)
+      .then((d) => atual && setDados(d))
+      .catch(() => {});
+    return () => {
+      atual = false;
+    };
+  }, [sessao, filtro]);
 
-  const abrir = useCallback(async (id) => {
+  const mostrar = useCallback((r) => {
     setMsg(null);
-    const r = await api(`/demandas/${id}`);
     setSel(r);
     const prox = ORDEM[Math.min(ORDEM.indexOf(r.demanda.status) + 1, 4)];
     setForm({
@@ -82,17 +86,38 @@ export default function Demandas() {
     });
   }, []);
 
+  const abrir = useCallback(
+    async (id) => mostrar(await api(`/demandas/${id}`)),
+    [mostrar],
+  );
+
   useEffect(() => {
     if (!sessao) return;
     if (router.query.id)
-      abrir(router.query.id).catch((e) => setMsg({ erro: e.message }));
-    if (router.query.nova) setNova({ pessoa_id: router.query.pessoa || "" });
-  }, [sessao, router.query.id, router.query.nova, router.query.pessoa, abrir]);
+      api(`/demandas/${router.query.id}`)
+        .then(mostrar)
+        .catch((e) => setMsg({ erro: e.message }));
+  }, [sessao, router.query.id, mostrar]);
+
+  // ?nova=1 (e ?pessoa=) na URL abre o formulário de nova demanda, uma vez por
+  // mudança na URL. Ajuste de estado durante a renderização, como recomenda
+  // https://react.dev/learn/you-might-not-need-an-effect
+  const pedidoNova =
+    sessao && router.query.nova
+      ? `${router.query.nova}|${router.query.pessoa || ""}`
+      : null;
+  const [pedidoNovaAtendido, setPedidoNovaAtendido] = useState(null);
+  if (pedidoNova !== pedidoNovaAtendido) {
+    setPedidoNovaAtendido(pedidoNova);
+    if (pedidoNova) setNova({ pessoa_id: router.query.pessoa || "" });
+  }
 
   useEffect(() => {
     if (!sel && dados?.demandas?.length && !router.query.id)
-      abrir(dados.demandas[0].id).catch(() => {});
-  }, [dados, sel, abrir, router.query.id]);
+      api(`/demandas/${dados.demandas[0].id}`)
+        .then(mostrar)
+        .catch(() => {});
+  }, [dados, sel, mostrar, router.query.id]);
 
   async function registrar(e) {
     e.preventDefault();
@@ -572,12 +597,16 @@ function Info({ rotulo, children }) {
   );
 }
 
+function buscarDemandas(filtro) {
+  const qs = new URLSearchParams(
+    Object.entries(filtro).filter(([, v]) => v),
+  ).toString();
+  return api(`/demandas?${qs}`);
+}
+
 // Nova demanda: o solicitante é sempre uma pessoa da base; se não existir, é criada na hora.
 function NovaDemanda({ listas, inicial, onFechar, onCriada }) {
-  const amanha15 = new Date(Date.now() + 15 * 86400000)
-    .toISOString()
-    .slice(0, 10);
-  const [f, setF] = useState({
+  const [f, setF] = useState(() => ({
     titulo: "",
     descricao: "",
     categoria_id: "",
@@ -585,12 +614,14 @@ function NovaDemanda({ listas, inicial, onFechar, onCriada }) {
     endereco: "",
     canal_entrada: "gabinete",
     responsavel_id: "",
-    prazo: amanha15,
+    prazo: new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10),
     pessoa_id: inicial.pessoa_id || "",
-  });
+  }));
   const [pessoa, setPessoa] = useState(null);
   const [busca, setBusca] = useState("");
   const [achados, setAchados] = useState([]);
+  // Com menos de 3 letras não há busca; resultados antigos não aparecem.
+  const sugestoes = busca.length < 3 ? [] : achados;
   const [criarPessoa, setCriarPessoa] = useState(false);
   const [np, setNp] = useState({
     nome: "",
@@ -615,7 +646,7 @@ function NovaDemanda({ listas, inicial, onFechar, onCriada }) {
   }, [inicial.pessoa_id]);
 
   useEffect(() => {
-    if (busca.length < 3) return setAchados([]);
+    if (busca.length < 3) return;
     const t = setTimeout(
       () =>
         api(`/pessoas?q=${encodeURIComponent(busca)}&limite=8`).then((r) =>
@@ -728,7 +759,7 @@ function NovaDemanda({ listas, inicial, onFechar, onCriada }) {
                   placeholder="Buscar por nome, CPF ou telefone"
                   autoFocus
                 />
-                {achados.map((a) => (
+                {sugestoes.map((a) => (
                   <button
                     type="button"
                     key={a.id}

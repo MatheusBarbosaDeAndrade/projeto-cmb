@@ -68,9 +68,9 @@ export default function Mapa() {
   const [dados, setDados] = useState(null);
   const [bairroSel, setBairroSel] = useState(null);
   const [ficha, setFicha] = useState(null);
-  const [carregandoMapa, setCarregandoMapa] = useState(true);
-  const [carregandoFicha, setCarregandoFicha] = useState(false);
-  const [erro, setErro] = useState("");
+  // Qual consulta já respondeu: enquanto não for a atual, está carregando.
+  const [respostaMapa, setRespostaMapa] = useState({ qs: null, erro: "" });
+  const [fichaRespondida, setFichaRespondida] = useState(null);
   const mapaRef = useRef(null);
   const divRef = useRef(null);
   const [mapaPronto, setMapaPronto] = useState(false);
@@ -126,16 +126,23 @@ export default function Mapa() {
     ).toString();
   }, [f, listas]);
 
+  const carregandoMapa = respostaMapa.qs !== qs;
+  const erro = carregandoMapa ? "" : respostaMapa.erro;
+  const consultaFicha = bairroSel ? `${bairroSel}?${qs}` : null;
+  const carregandoFicha =
+    consultaFicha !== null && fichaRespondida !== consultaFicha;
+
   // Carrega os bairros com os filtros
   useEffect(() => {
     if (!sessao || !f.origens) return;
     let atual = true; // vira false quando os filtros mudam de novo
-    setErro("");
-    setCarregandoMapa(true);
     api(`/mapa/bairros?${qs}`)
-      .then((d) => atual && setDados(d))
-      .catch((e) => atual && setErro(e.message))
-      .finally(() => atual && setCarregandoMapa(false));
+      .then((d) => {
+        if (!atual) return;
+        setDados(d);
+        setRespostaMapa({ qs, erro: "" });
+      })
+      .catch((e) => atual && setRespostaMapa({ qs, erro: e.message }));
     return () => {
       atual = false;
     };
@@ -143,17 +150,16 @@ export default function Mapa() {
 
   // Ficha do bairro
   useEffect(() => {
-    if (!bairroSel) return;
+    if (!consultaFicha) return;
     let atual = true;
-    setCarregandoFicha(true);
-    api(`/mapa/bairros/${bairroSel}?${qs}`)
+    api(`/mapa/bairros/${consultaFicha}`)
       .then((d) => atual && setFicha(d))
       .catch(() => {})
-      .finally(() => atual && setCarregandoFicha(false));
+      .finally(() => atual && setFichaRespondida(consultaFicha));
     return () => {
       atual = false;
     };
-  }, [bairroSel, qs]);
+  }, [consultaFicha]);
 
   // Inicializa o MapLibre (OpenStreetMap)
   useEffect(() => {

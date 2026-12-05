@@ -22,10 +22,10 @@ export default function Importacao() {
   );
   useEffect(() => {
     if (sessao?.pode.importar) {
-      carregar();
+      api("/importacao").then(setDados);
       api("/listas").then(setListas);
     }
-  }, [sessao, carregar]);
+  }, [sessao]);
 
   async function rodar() {
     if (
@@ -113,6 +113,8 @@ export default function Importacao() {
           </div>
         </div>
         <div className="acoes">
+          {/* Download da API: precisa de navegação comum, não de <Link /> */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a className="btn" href="/api/v1/importacao/relatorio-csv">
             Exportar CSV
           </a>
