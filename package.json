@@ -24,6 +24,8 @@
     "totp": "node --env-file=.env.development scripts/totp.mjs",
     "lint:check": "prettier --check .",
     "lint:fix": "prettier --write .",
+    "lint:eslint:check": "eslint .",
+    "lint:eslint:fix": "eslint --fix .",
     "test": "jest --runInBand",
     "test:watch": "jest --watchAll"
   },
@@ -45,6 +47,9 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.4",
+    "eslint-config-prettier": "^10.1.9",
     "jest": "^30.5.2",
     "prettier": "^3.9.10"
   },

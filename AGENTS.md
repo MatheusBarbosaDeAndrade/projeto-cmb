@@ -42,7 +42,7 @@ Esta seção descreve **o que é estável** no projeto. Estado atual, pendência
 
 ## Stack e convenções
 
-- Next.js + React, PostgreSQL + PostGIS (Docker), MapLibre GL + OpenStreetMap, Node (ESM, `"type": "module"`), Jest, Prettier. Versões: veja `package.json`, `.nvmrc` e `infra/compose.yaml`.
-- JavaScript puro (sem TypeScript); 2 espaços de indentação; formatar com `npm run lint:fix`.
+- Next.js + React, PostgreSQL + PostGIS (Docker), MapLibre GL + OpenStreetMap, Node (ESM, `"type": "module"`), Jest, Prettier, ESLint. Versões: veja `package.json`, `.nvmrc` e `infra/compose.yaml`.
+- JavaScript puro (sem TypeScript); 2 espaços de indentação. Formatação: Prettier (`npm run lint:check` / `lint:fix`). Lint: ESLint com `eslint-config-next` em `eslint.config.mjs` (`npm run lint:eslint:check` / `lint:eslint:fix`); o `next lint` não existe mais e o `next build` não roda lint.
 - Código, nomes, mensagens de commit e documentação em **português**.
 - Os dados de pessoas são pessoais (LGPD): não exponha dados reais em logs, testes, exemplos ou serviços externos.
