@@ -465,8 +465,11 @@ export default function Cadastros() {
       <div
         className="grade"
         style={{
+          // Sem ficha aberta, a coluna do meio some.
           gridTemplateColumns:
-            "minmax(240px, 1fr) minmax(320px, 1.9fr) minmax(220px, 0.95fr)",
+            form && !novo
+              ? "minmax(240px, 1fr) minmax(320px, 1.9fr) minmax(220px, 0.95fr)"
+              : "minmax(240px, 1fr) minmax(220px, 0.95fr)",
           alignItems: "start",
         }}
         id="grade-cadastros"
@@ -502,15 +505,7 @@ export default function Cadastros() {
           )}
         </div>
 
-        <div className="card">
-          {!form || novo ? (
-            <div className="vazio">
-              Busque e escolha um cadastro, ou crie um novo.
-            </div>
-          ) : (
-            formulario
-          )}
-        </div>
+        {form && !novo && <div className="card">{formulario}</div>}
 
         <div className="card">
           <h2>Histórico</h2>
