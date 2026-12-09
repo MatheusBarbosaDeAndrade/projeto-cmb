@@ -21,6 +21,8 @@ const ORDEM = [
   "nao_atendida",
 ];
 const ENCERRADOS = ["resolvida", "nao_atendida"];
+const daquiA = (dias) =>
+  new Date(Date.now() + dias * 86400000).toISOString().slice(0, 10);
 
 function prazoRotulo(d) {
   if (ENCERRADOS.includes(d.status))
@@ -41,7 +43,12 @@ export default function Demandas() {
   const pode = sessao?.pode || {};
   const [listas, setListas] = useState(null);
   const [dados, setDados] = useState(null);
-  const [filtro, setFiltro] = useState({ status: "", categoria_id: "", q: "" });
+  const [filtro, setFiltro] = useState({
+    status: "",
+    categoria_id: "",
+    servico_id: "",
+    q: "",
+  });
   const [sel, setSel] = useState(null);
   const [form, setForm] = useState({
     status: "",
@@ -52,6 +59,7 @@ export default function Demandas() {
   });
   const [msg, setMsg] = useState(null);
   const [nova, setNova] = useState(null);
+  const [reab, setReab] = useState({ motivo: "", prazo: "" });
 
   useEffect(() => {
     if (sessao) api("/listas").then(setListas);
@@ -84,6 +92,7 @@ export default function Demandas() {
       instrumento: r.demanda.instrumento || "",
       arquivo: null,
     });
+    setReab({ motivo: "", prazo: daquiA(15) });
   }, []);
 
   const abrir = useCallback(
@@ -140,6 +149,31 @@ export default function Demandas() {
       await carregar();
       recarregar?.();
       setMsg({ ok: "Andamento registrado no histórico." });
+    } catch (e2) {
+      setMsg({ erro: e2.message });
+    }
+  }
+
+  async function reabrir(e) {
+    e.preventDefault();
+    setMsg(null);
+    if (
+      !window.confirm(
+        `Reabrir a demanda #${sel.demanda.protocolo}? Ela volta para "Em análise" e a reabertura fica registrada no histórico.`,
+      )
+    )
+      return;
+    try {
+      await api(`/demandas/${sel.demanda.id}/reabrir`, {
+        metodo: "POST",
+        corpo: reab,
+      });
+      await abrir(sel.demanda.id);
+      await carregar();
+      recarregar?.();
+      setMsg({
+        ok: "Demanda reaberta. Lembre-se de avisar o solicitante.",
+      });
     } catch (e2) {
       setMsg({ erro: e2.message });
     }
@@ -208,6 +242,9 @@ export default function Demandas() {
                 {p?.por_status.nao_atendida
                   ? ` · ${p.por_status.nao_atendida} não atendidas`
                   : ""}
+                {p?.reabertas?.demandas
+                  ? ` · ${p.reabertas.demandas} reaberta${p.reabertas.demandas > 1 ? "s" : ""}`
+                  : ""}
               </div>
             )}
           </button>
@@ -270,6 +307,23 @@ export default function Demandas() {
             </option>
           ))}
         </select>
+        {listas?.servicos.length > 0 && (
+          <select
+            className="entrada"
+            style={{ maxWidth: 200 }}
+            value={filtro.servico_id}
+            onChange={(e) =>
+              setFiltro((f) => ({ ...f, servico_id: e.target.value }))
+            }
+          >
+            <option value="">Todos os serviços</option>
+            {listas.servicos.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nome}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       <div
@@ -319,6 +373,13 @@ export default function Demandas() {
                 <div className="t">{x.titulo}</div>
                 <div className="d">
                   {x.solicitante} · {x.bairro} · {listas?.status[x.status]}
+                  {x.reaberturas > 0 && " · reaberta"}
+                  {x.servico && (
+                    <span className="fraco">
+                      {" "}
+                      · {x.servico} ({x.polo})
+                    </span>
+                  )}
                 </div>
               </button>
             );
@@ -382,6 +443,34 @@ export default function Demandas() {
                 </Info>
                 <Info rotulo="Categoria">{d.categoria}</Info>
                 {d.endereco && <Info rotulo="Endereço">{d.endereco}</Info>}
+                {d.servico && (
+                  <Info rotulo="Serviço · Origem">
+                    {d.servico} · {listas?.vinculos_servico[d.servico_vinculo]}
+                  </Info>
+                )}
+                {d.servico && <Info rotulo="Polo">{d.polo}</Info>}
+                {d.reincidencia_de && (
+                  <Info rotulo="Reincidência de">
+                    <a href={`/demandas?id=${d.reincidencia_de}`}>
+                      #{d.reincidencia_de_protocolo}
+                    </a>
+                  </Info>
+                )}
+                {sel.reincidencias.length > 0 && (
+                  <Info rotulo="Reincidências">
+                    {sel.reincidencias.map((r, i) => (
+                      <span key={r.id}>
+                        {i > 0 && ", "}
+                        <a href={`/demandas?id=${r.id}`}>#{r.protocolo}</a>
+                      </span>
+                    ))}
+                  </Info>
+                )}
+                {d.reaberturas > 0 && (
+                  <Info rotulo="Reaberturas">
+                    {d.reaberturas} vez{d.reaberturas > 1 ? "es" : ""}
+                  </Info>
+                )}
               </div>
               {d.descricao && <p className="muted">{d.descricao}</p>}
               {d.retorno_dado && (
@@ -410,6 +499,7 @@ export default function Demandas() {
                           : "var(--borda)",
                     }}
                   >
+                    {a.reabertura && <b>↺ Reaberta · </b>}
                     {a.status_anterior ? (
                       <>
                         {listas?.status[a.status_anterior]} →{" "}
@@ -551,6 +641,19 @@ export default function Demandas() {
                   </div>
                 </form>
               )}
+              {ENCERRADOS.includes(d.status) && (
+                <Encerrada
+                  sel={sel}
+                  pode={pode}
+                  reab={reab}
+                  setReab={setReab}
+                  onReabrir={reabrir}
+                  onReincidencia={() =>
+                    setNova({ pessoa_id: d.pessoa_id, reincidencia: d })
+                  }
+                  msg={msg}
+                />
+              )}
               {!pode.gerenciarDemandas && (
                 <p className="fraco" style={{ marginTop: 16 }}>
                   Você acompanha esta demanda; o andamento é registrado pela
@@ -597,6 +700,85 @@ function Info({ rotulo, children }) {
   );
 }
 
+// Demanda encerrada: a coordenação pode reabrir (com motivo e prazo novo) até
+// alguns dias depois do encerramento; passado isso, ou para quem não pode
+// reabrir, o caminho é abrir uma nova demanda como reincidência desta.
+function Encerrada({
+  sel,
+  pode,
+  reab,
+  setReab,
+  onReabrir,
+  onReincidencia,
+  msg,
+}) {
+  const r = sel.reabertura;
+  const ate = fmt.data(r.ate);
+  return (
+    <div
+      className="grade"
+      style={{
+        background: "#f3f5f8",
+        borderRadius: 12,
+        padding: 18,
+        marginTop: 20,
+      }}
+    >
+      <h3 style={{ margin: 0 }}>Demanda encerrada</h3>
+      {r.pode && r.no_prazo ? (
+        <form onSubmit={onReabrir} className="grade">
+          <p className="fraco" style={{ margin: 0 }}>
+            Se foi encerrada por engano ou o problema não foi resolvido, a
+            coordenação pode reabri-la até {ate} ({r.prazo_dias} dias após o
+            encerramento). Ela volta para “Em análise” com prazo novo; o
+            encerramento e o retorno dado continuam no histórico.
+          </p>
+          <label className="campo">
+            <span>Motivo da reabertura (obrigatório)</span>
+            <textarea
+              value={reab.motivo}
+              onChange={(e) =>
+                setReab((x) => ({ ...x, motivo: e.target.value }))
+              }
+              required
+              minLength={10}
+              placeholder="Ex.: Solicitante informou que o poste voltou a apagar dois dias depois do conserto."
+            />
+          </label>
+          <label className="campo" style={{ maxWidth: 220 }}>
+            <span>Novo prazo</span>
+            <input
+              type="date"
+              value={reab.prazo}
+              onChange={(e) =>
+                setReab((x) => ({ ...x, prazo: e.target.value }))
+              }
+              required
+            />
+          </label>
+          <div>
+            <button className="btn primario">Reabrir demanda</button>
+          </div>
+        </form>
+      ) : (
+        <p className="fraco" style={{ margin: 0 }}>
+          {r.no_prazo
+            ? `Só a coordenação pode reabrir esta demanda (até ${ate}).`
+            : `O prazo de reabertura terminou em ${ate}. Se o problema voltou, abra uma nova demanda como reincidência desta.`}
+        </p>
+      )}
+      {pode.abrirDemanda && (
+        <div>
+          <button type="button" className="btn" onClick={onReincidencia}>
+            Abrir nova demanda (reincidência)
+          </button>
+        </div>
+      )}
+      {msg?.erro && <div className="erro-msg">{msg.erro}</div>}
+    </div>
+  );
+}
+
 function buscarDemandas(filtro) {
   const qs = new URLSearchParams(
     Object.entries(filtro).filter(([, v]) => v),
@@ -605,18 +787,28 @@ function buscarDemandas(filtro) {
 }
 
 // Nova demanda: o solicitante é sempre uma pessoa da base; se não existir, é criada na hora.
+// Reincidência (inicial.reincidencia): a nova demanda aponta para a anterior,
+// já encerrada, e começa com o mesmo solicitante, título, categoria e local.
 function NovaDemanda({ listas, inicial, onFechar, onCriada }) {
+  const ant = inicial.reincidencia;
   const [f, setF] = useState(() => ({
-    titulo: "",
+    titulo: ant?.titulo || "",
     descricao: "",
-    categoria_id: "",
-    bairro_id: "",
-    endereco: "",
+    categoria_id: ant?.categoria_id || "",
+    bairro_id: ant?.bairro_id || "",
+    endereco: ant?.endereco || "",
     canal_entrada: "gabinete",
     responsavel_id: "",
-    prazo: new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10),
+    prazo: daquiA(15),
     pessoa_id: inicial.pessoa_id || "",
+    servico_id: ant?.servico_id || "",
+    servico_vinculo: ant?.servico_vinculo || "",
+    polo_id: ant ? ant.polo_id || (ant.polo_outro ? "outro" : "") : "",
+    polo_outro: ant?.polo_outro || "",
   }));
+  const servico = listas.servicos.find(
+    (s) => String(s.id) === String(f.servico_id),
+  );
   const [pessoa, setPessoa] = useState(null);
   const [busca, setBusca] = useState("");
   const [achados, setAchados] = useState([]);
@@ -639,8 +831,8 @@ function NovaDemanda({ listas, inicial, onFechar, onCriada }) {
         setPessoa(r.pessoa);
         setF((x) => ({
           ...x,
-          bairro_id: r.pessoa.bairro_id,
-          endereco: r.pessoa.endereco || "",
+          bairro_id: x.bairro_id || r.pessoa.bairro_id,
+          endereco: x.endereco || r.pessoa.endereco || "",
         }));
       });
   }, [inicial.pessoa_id]);
@@ -671,8 +863,15 @@ function NovaDemanda({ listas, inicial, onFechar, onCriada }) {
             },
           ]
         : [];
+      const comServico = Boolean(f.servico_id);
+      const poloOutro = f.polo_id === "outro";
       const corpo = {
         ...f,
+        servico_id: comServico ? f.servico_id : null,
+        servico_vinculo: comServico ? f.servico_vinculo : null,
+        polo_id: comServico && !poloOutro ? f.polo_id : null,
+        polo_outro: comServico && poloOutro ? f.polo_outro : null,
+        reincidencia_de: ant?.id,
         anexos,
         pessoa_id: pessoa?.id,
         nova_pessoa:
@@ -694,6 +893,12 @@ function NovaDemanda({ listas, inicial, onFechar, onCriada }) {
     >
       <form className="modal" onSubmit={salvar}>
         <h2>Nova demanda</h2>
+        {ant && (
+          <p className="fraco" style={{ marginTop: 0 }}>
+            Reincidência da demanda #{ant.protocolo} (encerrada). As duas ficam
+            ligadas no histórico.
+          </p>
+        )}
         <div className="grade" style={{ gap: 14 }}>
           <div className="campo">
             <span>Solicitante (pessoa da base)</span>
@@ -861,6 +1066,76 @@ function NovaDemanda({ listas, inicial, onFechar, onCriada }) {
               <input value={f.endereco} onChange={set("endereco")} />
             </label>
           </div>
+          {listas.servicos.length > 0 && (
+            <div className="form-grade">
+              <label className="campo">
+                <span>Serviço</span>
+                <select
+                  value={f.servico_id}
+                  onChange={(e) =>
+                    setF((x) => ({
+                      ...x,
+                      servico_id: e.target.value,
+                      polo_id: "",
+                      polo_outro: "",
+                    }))
+                  }
+                >
+                  <option value="">Nenhum</option>
+                  {listas.servicos.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.nome}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {servico && (
+                <>
+                  <label className="campo">
+                    <span>Origem</span>
+                    <select
+                      value={f.servico_vinculo}
+                      onChange={set("servico_vinculo")}
+                      required
+                    >
+                      <option value="">Escolha…</option>
+                      {Object.entries(listas.vinculos_servico).map(([k, v]) => (
+                        <option key={k} value={k}>
+                          {v}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="campo">
+                    <span>Polo</span>
+                    <select
+                      value={f.polo_id}
+                      onChange={set("polo_id")}
+                      required
+                    >
+                      <option value="">Escolha…</option>
+                      {servico.polos.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.nome}
+                        </option>
+                      ))}
+                      <option value="outro">Outro</option>
+                    </select>
+                  </label>
+                  {f.polo_id === "outro" && (
+                    <label className="campo">
+                      <span>Qual polo?</span>
+                      <input
+                        value={f.polo_outro}
+                        onChange={set("polo_outro")}
+                        required
+                      />
+                    </label>
+                  )}
+                </>
+              )}
+            </div>
+          )}
           <label className="campo">
             <span>Descrição</span>
             <textarea value={f.descricao} onChange={set("descricao")} />

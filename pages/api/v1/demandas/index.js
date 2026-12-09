@@ -33,6 +33,9 @@ export default rota({
         add("d.responsavel_id = ?", inteiro(req.query.responsavel_id));
       if (req.query.pessoa_id)
         add("d.pessoa_id = ?", inteiro(req.query.pessoa_id));
+      if (req.query.servico_id)
+        add("d.servico_id = ?", inteiro(req.query.servico_id));
+      if (req.query.polo_id) add("d.polo_id = ?", inteiro(req.query.polo_id));
       if (req.query.q) {
         params.push(`%${req.query.q}%`);
         const n = params.length;
@@ -42,10 +45,12 @@ export default rota({
       const { rows: demandas } = await database.query(
         `SELECT d.id, d.protocolo, d.titulo, d.status, d.prazo, d.data_abertura, d.data_encerramento,
                 c.nome AS categoria, b.nome_oficial AS bairro, p.nome AS solicitante, r.nome AS responsavel,
+                s.nome AS servico, coalesce(pl.nome, d.polo_outro) AS polo, d.reaberturas,
                 (d.prazo - current_date) AS dias_para_prazo
            FROM demanda d
            JOIN pessoa p ON p.id = d.pessoa_id JOIN categoria c ON c.id = d.categoria_id
            JOIN bairro b ON b.id = d.bairro_id JOIN usuario r ON r.id = d.responsavel_id
+           LEFT JOIN servico s ON s.id = d.servico_id LEFT JOIN polo pl ON pl.id = d.polo_id
           WHERE ${escopo} AND ${filtro}
           ORDER BY (d.status IN ('resolvida', 'nao_atendida')), d.prazo ASC, d.id DESC
           LIMIT 300`,
@@ -63,6 +68,8 @@ export default rota({
         porResponsavel,
         tempo,
         atrasadas,
+        porPolo,
+        reabertas,
       ] = await Promise.all([
         q(`SELECT d.status, count(*)::int AS n ${base} GROUP BY 1`),
         q(
@@ -80,6 +87,16 @@ export default rota({
         q(
           `SELECT count(*)::int AS n ${base} AND d.status NOT IN ('resolvida','nao_atendida') AND d.prazo < current_date`,
         ),
+        q(
+          `SELECT s.nome AS servico, coalesce(pl.nome, 'Outro') AS polo, count(*)::int AS n,
+                  count(*) FILTER (WHERE d.servico_vinculo = 'aluno')::int AS alunos,
+                  count(*) FILTER (WHERE d.status NOT IN ('resolvida','nao_atendida'))::int AS abertas
+             FROM demanda d JOIN servico s ON s.id = d.servico_id LEFT JOIN polo pl ON pl.id = d.polo_id
+            WHERE ${esc} GROUP BY 1, 2 ORDER BY 3 DESC`,
+        ),
+        q(
+          `SELECT count(*) FILTER (WHERE d.reaberturas > 0)::int AS demandas, coalesce(sum(d.reaberturas), 0)::int AS vezes ${base}`,
+        ),
       ]);
       return {
         demandas,
@@ -90,6 +107,8 @@ export default rota({
           por_responsavel: porResponsavel,
           tempo_medio_resolucao_dias: tempo[0]?.dias ?? null,
           atrasadas: atrasadas[0].n,
+          por_polo: porPolo,
+          reabertas: reabertas[0],
         },
       };
     },
@@ -134,6 +153,18 @@ export default rota({
             400,
             "Informe o solicitante (pessoa da base ou novo cadastro)",
           );
+
+        // Reincidência: a demanda anterior precisa estar no escopo de quem abre
+        const reincidenciaDe = inteiro(corpo.reincidencia_de);
+        if (reincidenciaDe) {
+          const pr = [reincidenciaDe];
+          const { rows } = await tx.query(
+            `SELECT d.id FROM demanda d WHERE d.id = $1 AND ${escopoDemanda(usuario, pr)}`,
+            pr,
+          );
+          if (!rows[0])
+            throw new ErroHttp(404, "Demanda anterior não encontrada");
+        }
 
         // Guerreiro abre; o responsável no gabinete é sempre um assessor/coordenação
         const { rows: resp } = await tx.query(

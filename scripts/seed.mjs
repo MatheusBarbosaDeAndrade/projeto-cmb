@@ -1,7 +1,7 @@
 // Prepara o ambiente de homologação do zero (reexecutável):
 //   1. migrações do banco
 //   2. tabela única dos 71 bairros (+ contornos oficiais do IBGE, + classificação do Raio-X)
-//   3. listas: origens, categorias, órgãos, candidatos acompanhados
+//   3. listas: origens, categorias, órgãos, serviços e polos, candidatos acompanhados
 //   4. equipes e usuários de teste (um por papel), com segundo fator
 //   5. carga do TSE (2018–2026) + conferência com o Raio-X
 //   6. migração Base44/SendPulse + relatório
@@ -30,6 +30,7 @@ import {
   ORIGENS,
   CATEGORIAS,
   ORGAOS,
+  SERVICOS,
   CANDIDATOS,
 } from "../lib/dados/referencia.js";
 import { hashSenha } from "../lib/auth/senha.js";
@@ -65,6 +66,18 @@ async function listas() {
       "INSERT INTO orgao (nome, esfera, contato) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
       [o.nome, o.esfera, o.contato],
     );
+  }
+  for (const s of SERVICOS) {
+    await database.query(
+      "INSERT INTO servico (nome) VALUES ($1) ON CONFLICT (nome) DO NOTHING",
+      [s.nome],
+    );
+    for (const p of s.polos)
+      await database.query(
+        `INSERT INTO polo (servico_id, nome) SELECT id, $2 FROM servico WHERE nome = $1
+         ON CONFLICT (servico_id, nome) DO NOTHING`,
+        [s.nome, p],
+      );
   }
   for (const c of CANDIDATOS) {
     await database.query(
