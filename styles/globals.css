@@ -803,8 +803,13 @@ table.tabela {
     z-index: 40;
     padding-bottom: env(safe-area-inset-bottom);
   }
-  .barra-inferior a {
+  .barra-inferior a,
+  .barra-inferior button {
     flex: 1;
+    background: none;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -814,9 +819,73 @@ table.tabela {
     color: var(--texto-2);
     font-size: 12.5px;
   }
-  .barra-inferior a.ativo {
+  .barra-inferior a.ativo,
+  .barra-inferior button.ativo {
     color: var(--primaria);
     font-weight: 700;
+  }
+  /* Painel "Mais": sobe do rodapé, acima da barra */
+  .mais-fundo {
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background: rgba(15, 20, 30, 0.35);
+  }
+  .mais-painel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #fff;
+    border-radius: 16px 16px 0 0;
+    /* vai até o rodapé da tela; o espaço de baixo fica sob a barra inferior */
+    padding: 18px 16px calc(84px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 24px rgba(16, 24, 40, 0.12);
+  }
+  .mais-painel .usuario-linha {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--borda-2);
+  }
+  .mais-painel .usuario-dados b {
+    color: var(--texto);
+  }
+  .mais-painel .usuario-dados span {
+    color: var(--texto-2);
+  }
+  .mais-painel .avatar {
+    background: var(--primaria);
+  }
+  .mais-painel .selo-ambiente {
+    flex: none;
+  }
+  .mais-itens {
+    display: flex;
+    flex-direction: column;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--borda-2);
+  }
+  .mais-itens a,
+  .mais-sair {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 4px;
+    color: var(--texto);
+    text-decoration: none;
+    font-size: 15.5px;
+  }
+  .mais-itens a.ativo {
+    color: var(--primaria);
+    font-weight: 600;
+  }
+  .mais-sair {
+    width: 100%;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: 15.5px;
+    cursor: pointer;
+    color: var(--perigo, #b42318);
   }
   h1 {
     font-size: 23px;

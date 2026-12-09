@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useCallback,
+} from "react";
 import { useRouter } from "next/router";
 import Layout from "components/Layout.js";
 import { useSessao } from "components/Sessao.js";
@@ -73,6 +79,8 @@ export default function Cadastros() {
   const [selecionado, setSelecionado] = useState(null); // {pessoa, historico, cadastros, demandas}
   const [form, setForm] = useState(null);
   const [novo, setNovo] = useState(false);
+  const rolagemLista = useRef(0);
+  const voltarRolagem = useRef(false);
   const [msg, setMsg] = useState(null);
   const [salvando, setSalvando] = useState(false);
 
@@ -102,6 +110,12 @@ export default function Cadastros() {
   }, [busca, sessao, buscar]);
 
   const mostrar = useCallback((r) => {
+    // Telas estreitas: a lista some e a ficha aparece no topo; guarda onde a
+    // lista estava para voltar ao mesmo ponto em "Voltar para a lista".
+    if (telaEstreita()) {
+      rolagemLista.current = window.scrollY;
+      window.scrollTo(0, 0);
+    }
     setMsg(null);
     setSelecionado(r);
     setForm(paraForm(r.pessoa));
@@ -121,6 +135,21 @@ export default function Cadastros() {
     if (sessao && router.query.novo) iniciarNovo();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessao, router.query.id, router.query.novo]);
+
+  // Celular: fecha a ficha e volta para a lista onde ela estava
+  function voltarParaLista() {
+    voltarRolagem.current = true;
+    setSelecionado(null);
+    setForm(null);
+    setNovo(false);
+    setMsg(null);
+  }
+  // Depois que a lista reaparece (antes de pintar a tela), volta ao ponto dela
+  useLayoutEffect(() => {
+    if (selecionado || !voltarRolagem.current) return;
+    voltarRolagem.current = false;
+    window.scrollTo(0, rolagemLista.current);
+  }, [selecionado]);
 
   function iniciarNovo() {
     setSelecionado(null);
@@ -463,7 +492,7 @@ export default function Cadastros() {
       </label>
 
       <div
-        className="grade"
+        className={`grade${form && !novo ? " com-ficha" : ""}`}
         style={{
           // Sem ficha aberta, a coluna do meio some.
           gridTemplateColumns:
@@ -505,9 +534,20 @@ export default function Cadastros() {
           )}
         </div>
 
-        {form && !novo && <div className="card">{formulario}</div>}
+        {form && !novo && (
+          <div className="card">
+            <button
+              type="button"
+              className="btn pequeno voltar-lista"
+              onClick={voltarParaLista}
+            >
+              ← Voltar para a lista
+            </button>
+            {formulario}
+          </div>
+        )}
 
-        <div className="card">
+        <div className="card card-historico">
           <h2>Histórico</h2>
           {!selecionado ? (
             <div className="fraco">
@@ -553,13 +593,36 @@ export default function Cadastros() {
         </div>
       )}
       <style jsx>{`
+        :global(.voltar-lista) {
+          display: none;
+        }
         @media (max-width: 1100px) {
           :global(#grade-cadastros) {
             grid-template-columns: 1fr !important;
           }
+          /* Com uma ficha aberta: some a lista, aparecem a ficha e o histórico */
+          :global(#grade-cadastros.com-ficha .lista-itens) {
+            display: none;
+          }
+          /* Sem ficha: o histórico vazio só ocuparia espaço */
+          :global(#grade-cadastros:not(.com-ficha) .card-historico) {
+            display: none;
+          }
+          :global(.voltar-lista) {
+            display: inline-flex;
+            margin-bottom: 14px;
+          }
         }
       `}</style>
     </Layout>
+  );
+}
+
+// Mesmo limite do CSS desta tela (lista e ficha em uma coluna só)
+function telaEstreita() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(max-width: 1100px)").matches
   );
 }
 
