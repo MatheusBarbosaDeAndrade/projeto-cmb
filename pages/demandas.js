@@ -481,53 +481,6 @@ export default function Demandas() {
                   {fmt.data(d.data_encerramento)})
                 </div>
               )}
-              <hr
-                style={{
-                  border: 0,
-                  borderTop: "1px solid var(--borda-2)",
-                  margin: "18px 0",
-                }}
-              />
-              <h3>Histórico (nunca apagado)</h3>
-              <div className="linha-tempo" style={{ gap: 10 }}>
-                {sel.andamentos.map((a) => (
-                  <div
-                    className="ev"
-                    key={a.id}
-                    style={{
-                      borderLeftColor:
-                        a === sel.andamentos[0]
-                          ? "var(--texto)"
-                          : "var(--borda)",
-                    }}
-                  >
-                    {a.reabertura && <b>↺ Reaberta · </b>}
-                    {a.status_anterior ? (
-                      <>
-                        {listas?.status[a.status_anterior]} →{" "}
-                        <b>{listas?.status[a.status_novo]}</b>
-                      </>
-                    ) : (
-                      listas?.status[a.status_novo]
-                    )}{" "}
-                    · {fmt.diaMes(a.data)} ·{" "}
-                    {a.apelido
-                      ? `formiguinha ${a.apelido}`
-                      : a.usuario || "sistema"}
-                    {a.anotacao && (
-                      <span className="muted texto-livre"> · {a.anotacao}</span>
-                    )}
-                    {a.anexos.map((x) => (
-                      <span key={x.id}>
-                        {" "}
-                        ·{" "}
-                        <a href={`/api/v1/demandas/anexo/${x.id}`}>{x.nome}</a>
-                      </span>
-                    ))}
-                  </div>
-                ))}
-              </div>
-
               {pode.gerenciarDemandas && !ENCERRADOS.includes(d.status) && (
                 <form
                   onSubmit={registrar}
@@ -662,6 +615,11 @@ export default function Demandas() {
                   equipe do gabinete.
                 </p>
               )}
+              <Historico
+                key={d.id}
+                andamentos={sel.andamentos}
+                listas={listas}
+              />
             </>
           )}
         </div>
@@ -699,6 +657,75 @@ function Info({ rotulo, children }) {
       </div>
       <div>{children}</div>
     </div>
+  );
+}
+
+// Histórico da demanda (nunca apagado), do mais recente para o mais antigo.
+// Mostra só os últimos HISTORICO_RECENTES para o card não crescer sem limite;
+// o restante aparece com "Ver histórico completo".
+const HISTORICO_RECENTES = 5;
+
+function Historico({ andamentos, listas }) {
+  const [completo, setCompleto] = useState(false);
+  const ocultos = andamentos.length - HISTORICO_RECENTES;
+  const visiveis = completo
+    ? andamentos
+    : andamentos.slice(0, HISTORICO_RECENTES);
+  return (
+    <>
+      <hr
+        style={{
+          border: 0,
+          borderTop: "1px solid var(--borda-2)",
+          margin: "18px 0",
+        }}
+      />
+      <h3>Histórico (nunca apagado)</h3>
+      <div className="linha-tempo" style={{ gap: 10 }}>
+        {visiveis.map((a, i) => (
+          <div
+            className="ev"
+            key={a.id}
+            style={{
+              borderLeftColor: i === 0 ? "var(--texto)" : "var(--borda)",
+            }}
+          >
+            {a.reabertura && <b>↺ Reaberta · </b>}
+            {a.status_anterior ? (
+              <>
+                {listas?.status[a.status_anterior]} →{" "}
+                <b>{listas?.status[a.status_novo]}</b>
+              </>
+            ) : (
+              listas?.status[a.status_novo]
+            )}{" "}
+            · {fmt.diaMes(a.data)} ·{" "}
+            {a.apelido ? `formiguinha ${a.apelido}` : a.usuario || "sistema"}
+            {a.anotacao && (
+              <span className="muted texto-livre"> · {a.anotacao}</span>
+            )}
+            {a.anexos.map((x) => (
+              <span key={x.id}>
+                {" "}
+                · <a href={`/api/v1/demandas/anexo/${x.id}`}>{x.nome}</a>
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+      {ocultos > 0 && (
+        <button
+          type="button"
+          className="btn pequeno"
+          style={{ marginTop: 12 }}
+          onClick={() => setCompleto((c) => !c)}
+        >
+          {completo
+            ? "Mostrar só os mais recentes"
+            : `Ver histórico completo (${andamentos.length})`}
+        </button>
+      )}
+    </>
   );
 }
 
