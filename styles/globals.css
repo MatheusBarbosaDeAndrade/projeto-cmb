@@ -541,6 +541,14 @@ table.tabela {
 .linha-tempo .ev {
   border-left: 3px solid var(--borda);
   padding-left: 14px;
+  overflow-wrap: anywhere;
+}
+/* Texto digitado pelo usuário (motivo, anotação, descrição, retorno): mantém
+   as quebras de linha e quebra palavras longas (ex.: links) em vez de
+   alargar o card para fora da tela. */
+.texto-livre {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 .linha-tempo .ev:first-child {
   border-left-color: var(--primaria);

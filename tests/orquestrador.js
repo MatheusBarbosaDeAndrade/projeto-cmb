@@ -42,6 +42,15 @@ export function obter(rota, cookie) {
   return fetch(`${URL_BASE}${rota}`, { headers: { Cookie: cookie } });
 }
 
+// POST (ou outro método) autenticado com corpo JSON.
+export function enviar(rota, cookie, corpo, metodo = "POST") {
+  return fetch(`${URL_BASE}${rota}`, {
+    method: metodo,
+    headers: { "Content-Type": "application/json", Cookie: cookie },
+    body: JSON.stringify(corpo),
+  });
+}
+
 export async function encerrar() {
   await database.end();
 }

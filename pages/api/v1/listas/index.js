@@ -5,6 +5,7 @@ import {
   CANAIS,
   INSTRUMENTOS,
   CARGOS,
+  VINCULOS_SERVICO,
 } from "lib/dados/referencia.js";
 
 // Listas usadas pelos formulários e filtros (bairro sempre da tabela única).
@@ -21,6 +22,7 @@ export default rota({
         equipes,
         candidatos,
         anos,
+        servicos,
       ] = await Promise.all([
         q(
           "SELECT id, nome_oficial AS nome, regiao, classificacao FROM bairro ORDER BY nome_oficial",
@@ -45,6 +47,13 @@ export default rota({
           "SELECT numero, nome, ano, cargo, principal FROM candidato_acompanhado ORDER BY ano, cargo, principal DESC",
         ),
         q("SELECT DISTINCT ano, cargo FROM votacao_secao ORDER BY ano"),
+        q(
+          `SELECT s.id, s.nome,
+                  coalesce(json_agg(json_build_object('id', p.id, 'nome', p.nome) ORDER BY p.id)
+                           FILTER (WHERE p.id IS NOT NULL), '[]') AS polos
+             FROM servico s LEFT JOIN polo p ON p.servico_id = s.id AND p.ativo
+            WHERE s.ativo GROUP BY s.id ORDER BY s.nome`,
+        ),
       ]);
       return {
         bairros,
@@ -59,6 +68,8 @@ export default rota({
         canais: CANAIS,
         instrumentos: INSTRUMENTOS,
         cargos: CARGOS,
+        servicos,
+        vinculos_servico: VINCULOS_SERVICO,
       };
     },
   },

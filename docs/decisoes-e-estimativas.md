@@ -79,3 +79,5 @@ Os valores mais baixos correspondem ao Magalu Cloud ou ao Azure B-series; os mai
 8. **Prazo padrão** das demandas por categoria e **quem recebe** as demandas vindas da rua (hoje, o primeiro assessor ativo).
 9. **Provedor da nuvem** (AWS São Paulo, Azure Brazil South ou Magalu) e **repositório Git privado da Amazônia Tech** (este projeto hoje está em `github.com/MatheusBarbosaDeAndrade/projeto-cmb`).
 10. **Stack:** aprovar a troca do Python (carga) e do FastAPI/NestJS pelo Node/Next, com um código só para todas as validações (justificativa em `docs/arquitetura.md`).
+11. **Serviço, origem e polo das demandas** (pedido da coordenação, dez/2026): confirmar o nome do polo "Catalina" e se o formulário Moving do Kobo deve passar a perguntar a origem (aluno/participante) e o polo, para que as demandas vindas dele já entrem com o serviço preenchido.
+12. **Reabertura de demandas:** só a coordenação reabre, com motivo, até **60 dias** após o encerramento (`PRAZO_REABERTURA_DIAS` em `lib/demandas.js`); depois disso, abre-se uma demanda nova como reincidência. Confirmar o prazo.
