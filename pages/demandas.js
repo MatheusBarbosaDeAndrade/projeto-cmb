@@ -389,7 +389,7 @@ export default function Demandas() {
           )}
         </div>
 
-        <div className="card">
+        <div className="card" style={{ minWidth: 0 }}>
           {!d ? (
             <div className="vazio">Escolha uma demanda.</div>
           ) : (
@@ -472,9 +472,11 @@ export default function Demandas() {
                   </Info>
                 )}
               </div>
-              {d.descricao && <p className="muted">{d.descricao}</p>}
+              {d.descricao && (
+                <p className="muted texto-livre">{d.descricao}</p>
+              )}
               {d.retorno_dado && (
-                <div className="ok-msg" style={{ marginTop: 12 }}>
+                <div className="ok-msg texto-livre" style={{ marginTop: 12 }}>
                   <b>Retorno ao solicitante:</b> {d.retorno_dado} (
                   {fmt.data(d.data_encerramento)})
                 </div>
@@ -513,7 +515,7 @@ export default function Demandas() {
                       ? `formiguinha ${a.apelido}`
                       : a.usuario || "sistema"}
                     {a.anotacao && (
-                      <span className="muted"> · {a.anotacao}</span>
+                      <span className="muted texto-livre"> · {a.anotacao}</span>
                     )}
                     {a.anexos.map((x) => (
                       <span key={x.id}>
