@@ -1,0 +1,75 @@
+name: Jest
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  jest:
+    name: Jest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # Mesmos valores do .env.development (banco descartável do CI)
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5435
+      POSTGRES_USER: local_user
+      POSTGRES_DB: local_db
+      POSTGRES_PASSWORD: local_password
+
+    services:
+      database:
+        image: postgis/postgis:17-3.5-alpine
+        env:
+          POSTGRES_USER: local_user
+          POSTGRES_DB: local_db
+          POSTGRES_PASSWORD: local_password
+        ports:
+          - 5435:5432
+        options: >-
+          --health-cmd "pg_isready -U local_user -d local_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # Migrações + dados fictícios de homologação (data/exemplo), sem dados reais
+      - run: npm run migrate
+      - run: npm run seed
+
+      - run: npm run build
+
+      - name: Sobe o app e espera responder
+        run: |
+          npm start > next.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3000/api/v1/status > /dev/null && exit 0
+            sleep 2
+          done
+          cat next.log
+          exit 1
+
+      - run: npm test
+
+      - name: Log do app (em caso de falha)
+        if: failure()
+        run: cat next.log

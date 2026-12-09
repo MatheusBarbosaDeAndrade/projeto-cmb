@@ -42,17 +42,17 @@ O login tem **dois fatores**: depois da senha, o código de 6 dígitos do app au
 
 ## Comandos
 
-| Comando                          | O que faz                                                           |
-| -------------------------------- | ------------------------------------------------------------------- |
-| `npm run seed`                   | Prepara o ambiente do zero (reexecutável)                           |
-| `npm run migracao [-- pasta]`    | Migração Base44 + SendPulse (reexecutável, gera relatório)          |
-| `npm run tse -- <pasta> [ano…]`  | Carga do TSE + conferência com o Raio-X                             |
-| `npm run bairros:geojson -- arq` | Troca os polígonos esquemáticos pela malha oficial de bairros       |
-| `npm run raiox -- [arq.csv]`     | Classificação do Raio-X dos bairros (colunas bairro, classificacao) |
-| `npm run kobo:reconciliar`       | Job diário: puxa envios pela API v2 do Kobo                         |
-| `npm run kobo:simular -- [url]`  | Manda um envio de teste para o webhook (ensaio sem celular)         |
-| `npm run alertas`                | Job diário: alertas de demandas paradas além do prazo               |
-| `npm test`                       | Testes (unidade + integração; a integração exige `npm run dev`)     |
+| Comando                          | O que faz                                                                |
+| -------------------------------- | ------------------------------------------------------------------------ |
+| `npm run seed`                   | Prepara o ambiente do zero (reexecutável)                                |
+| `npm run migracao [-- pasta]`    | Migração Base44 + SendPulse (reexecutável, gera relatório)               |
+| `npm run tse -- <pasta> [ano…]`  | Carga do TSE + conferência com o Raio-X                                  |
+| `npm run bairros:geojson -- arq` | Troca os polígonos esquemáticos pela malha oficial de bairros            |
+| `npm run raiox -- [arq.csv]`     | Classificação do Raio-X dos bairros (colunas bairro, classificacao)      |
+| `npm run kobo:reconciliar`       | Job diário: puxa envios pela API v2 do Kobo                              |
+| `npm run kobo:simular -- [url]`  | Manda um envio de teste para o webhook (ensaio sem celular)              |
+| `npm run alertas`                | Job diário: alertas de demandas paradas além do prazo                    |
+| `npm test`                       | Testes (unidade + integração; a integração exige `npm run dev` e o seed) |
 
 ### Hook de pre-commit
 
