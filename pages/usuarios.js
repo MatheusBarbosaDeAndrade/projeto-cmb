@@ -73,7 +73,7 @@ export default function Usuarios() {
       <div className="card" style={{ marginBottom: 18 }}>
         <h2>Usuários</h2>
         <div className="tabela-rolagem">
-          <table className="tabela">
+          <table className="tabela tabela-cartoes">
             <thead>
               <tr>
                 <th>Nome</th>
@@ -95,12 +95,14 @@ export default function Usuarios() {
               )}
               {d?.usuarios.map((u) => (
                 <tr key={u.id} style={{ opacity: u.ativo ? 1 : 0.5 }}>
-                  <td>
+                  <td className="cartao-titulo">
                     {u.nome}{" "}
                     {u.apelido && <span className="fraco">({u.apelido})</span>}
                   </td>
-                  <td>{u.email}</td>
-                  <td>
+                  <td data-rotulo="E-mail" className="quebra">
+                    {u.email}
+                  </td>
+                  <td data-rotulo="Papel">
                     <select
                       className="entrada"
                       style={{ padding: "5px 8px" }}
@@ -120,7 +122,7 @@ export default function Usuarios() {
                       ))}
                     </select>
                   </td>
-                  <td>
+                  <td data-rotulo="Equipe">
                     <select
                       className="entrada"
                       style={{ padding: "5px 8px" }}
@@ -145,15 +147,17 @@ export default function Usuarios() {
                       ))}
                     </select>
                   </td>
-                  <td className="fraco">{u.kobo_username || "—"}</td>
-                  <td>
+                  <td className="fraco" data-rotulo="Kobo">
+                    {u.kobo_username || "—"}
+                  </td>
+                  <td data-rotulo="2º fator">
                     {u.mfa_ativo ? (
                       <span className="etiqueta verde">ativo</span>
                     ) : (
                       <span className="etiqueta laranja">a configurar</span>
                     )}
                   </td>
-                  <td className="acoes">
+                  <td className="acoes cartao-acao">
                     <button
                       className="btn pequeno"
                       onClick={() =>
@@ -298,7 +302,7 @@ export default function Usuarios() {
       >
         <div className="card">
           <h2>Equipes</h2>
-          <table className="tabela">
+          <table className="tabela tabela-cartoes">
             <thead>
               <tr>
                 <th>Equipe</th>
@@ -310,7 +314,7 @@ export default function Usuarios() {
             <tbody>
               {d?.equipes.map((e) => (
                 <tr key={e.id}>
-                  <td>
+                  <td className="cartao-titulo">
                     {e.nome}
                     <div className="fraco">
                       Território:{" "}
@@ -330,7 +334,7 @@ export default function Usuarios() {
                       Editar território
                     </button>
                   </td>
-                  <td>
+                  <td data-rotulo="Guerreiro">
                     <select
                       className="entrada"
                       style={{ padding: "5px 8px" }}
@@ -355,8 +359,12 @@ export default function Usuarios() {
                       ))}
                     </select>
                   </td>
-                  <td className="num">{e.formiguinhas}</td>
-                  <td className="num">{e.pessoas}</td>
+                  <td className="num" data-rotulo="Formiguinhas">
+                    {e.formiguinhas}
+                  </td>
+                  <td className="num" data-rotulo="Pessoas">
+                    {e.pessoas}
+                  </td>
                 </tr>
               ))}
             </tbody>

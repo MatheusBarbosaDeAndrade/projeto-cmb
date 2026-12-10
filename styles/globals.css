@@ -833,6 +833,78 @@ table.tabela {
   }
 }
 
+/* Tabelas que viram cartões no celular. Cada <td> com data-rotulo mostra
+   o nome da coluna ao lado do valor; "cartao-titulo" abre o cartão e
+   "cartao-acao" junta os botões embaixo. No computador continua tabela. */
+@media (max-width: 860px) {
+  .tabela-cartoes thead {
+    display: none;
+  }
+  .tabela-cartoes,
+  .tabela-cartoes tbody,
+  .tabela-cartoes tr,
+  .tabela-cartoes td {
+    display: block;
+    width: 100%;
+  }
+  .tabela-cartoes tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--borda-2);
+  }
+  .tabela-cartoes tr:last-child {
+    border-bottom: 0;
+  }
+  .tabela-cartoes td {
+    border: 0;
+    padding: 5px 0;
+  }
+  .tabela-cartoes td[data-rotulo] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: right;
+  }
+  .tabela-cartoes td[data-rotulo]::before {
+    content: attr(data-rotulo);
+    flex: none;
+    color: var(--texto-2);
+    font-size: 13.5px;
+    text-align: left;
+  }
+  .tabela-cartoes td[data-rotulo] .entrada {
+    width: auto;
+    min-width: 0;
+    max-width: 62%;
+  }
+  .tabela-cartoes td.quebra {
+    overflow-wrap: anywhere;
+  }
+  .tabela-cartoes td.cartao-titulo {
+    font-weight: 600;
+    padding-bottom: 6px;
+  }
+  .tabela-cartoes td.cartao-titulo .fraco {
+    font-weight: 400;
+  }
+  .tabela-cartoes td.cartao-acao {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 10px;
+  }
+  .tabela-cartoes td.cartao-acao .acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+  .tabela-cartoes td.cartao-acao select.entrada {
+    flex: 1 1 100%;
+    max-width: none !important;
+  }
+}
+
 /* ---------- responsivo ---------- */
 @media (max-width: 1100px) {
   .so-largo {

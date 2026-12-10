@@ -248,7 +248,7 @@ export default function Importacao() {
       <div className="card" style={{ marginBottom: 18 }}>
         <h2>Fila de correção · bairro não reconhecido</h2>
         <div className="tabela-rolagem">
-          <table className="tabela">
+          <table className="tabela tabela-cartoes">
             <thead>
               <tr>
                 <th>Texto original</th>
@@ -261,11 +261,15 @@ export default function Importacao() {
             <tbody>
               {dados?.fila.map((item) => (
                 <tr key={item.texto_normal}>
-                  <td>&quot;{item.texto_original}&quot;</td>
-                  <td>{item.ocorrencias}</td>
-                  <td className="fraco">{item.fontes.join(", ")}</td>
-                  <td>{item.sugestao || "—"}</td>
-                  <td>
+                  <td className="cartao-titulo">
+                    &quot;{item.texto_original}&quot;
+                  </td>
+                  <td data-rotulo="Ocorrências">{item.ocorrencias}</td>
+                  <td className="fraco" data-rotulo="Fonte">
+                    {item.fontes.join(", ")}
+                  </td>
+                  <td data-rotulo="Sugestão">{item.sugestao || "—"}</td>
+                  <td className="cartao-acao">
                     {escolhendo === item.texto_normal ? (
                       <span className="acoes">
                         <select
@@ -299,6 +303,8 @@ export default function Importacao() {
                         <button
                           className="btn pequeno"
                           onClick={() => setEscolhendo(null)}
+                          aria-label="Cancelar"
+                          title="Cancelar"
                         >
                           ×
                         </button>
