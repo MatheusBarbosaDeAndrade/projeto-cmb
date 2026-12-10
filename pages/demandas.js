@@ -1,4 +1,10 @@
-import { useEffect, useState, useCallback } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useCallback,
+} from "react";
 import { useRouter } from "next/router";
 import Layout from "components/Layout.js";
 import Carregando from "components/Carregando.js";
@@ -60,6 +66,11 @@ export default function Demandas() {
   const [msg, setMsg] = useState(null);
   const [nova, setNova] = useState(null);
   const [reab, setReab] = useState({ motivo: "", prazo: "" });
+  // Celular: onde a página estava antes de abrir uma demanda, e um aviso para
+  // levar a tela até a ficha assim que ela aparecer
+  const rolagemLista = useRef(0);
+  const rolarParaFicha = useRef(false);
+  const voltarRolagem = useRef(false);
 
   useEffect(() => {
     if (sessao) api("/listas").then(setListas);
@@ -100,6 +111,38 @@ export default function Demandas() {
     [mostrar],
   );
 
+  // Clique na lista. No celular, guarda onde a lista estava e avisa para rolar
+  // até a ficha (salvar um andamento também reabre a ficha, mas não deve rolar).
+  function abrirDaLista(id) {
+    if (telaEstreita()) {
+      rolagemLista.current = window.scrollY;
+      rolarParaFicha.current = true;
+    }
+    return abrir(id);
+  }
+
+  // Celular: com a ficha na tela, rola até ela (a lista some pelo CSS)
+  useEffect(() => {
+    if (!sel || !rolarParaFicha.current) return;
+    rolarParaFicha.current = false;
+    document
+      .getElementById("ficha-demanda")
+      ?.scrollIntoView({ block: "start" });
+  }, [sel]);
+
+  // Celular: fecha a ficha e volta para a lista onde ela estava
+  function voltarParaLista() {
+    voltarRolagem.current = true;
+    setSel(null);
+    setMsg(null);
+  }
+  // Depois que a lista reaparece (antes de pintar a tela), volta ao ponto dela
+  useLayoutEffect(() => {
+    if (sel || !voltarRolagem.current) return;
+    voltarRolagem.current = false;
+    window.scrollTo(0, rolagemLista.current);
+  }, [sel]);
+
   useEffect(() => {
     if (!sessao) return;
     if (router.query.id)
@@ -121,8 +164,10 @@ export default function Demandas() {
     if (pedidoNova) setNova({ pessoa_id: router.query.pessoa || "" });
   }
 
+  // Computador: abre a primeira demanda para a ficha não ficar vazia.
+  // No celular não: a lista vem primeiro, e "Voltar" precisa deixar a ficha fechada.
   useEffect(() => {
-    if (!sel && dados?.demandas?.length && !router.query.id)
+    if (!sel && dados?.demandas?.length && !router.query.id && !telaEstreita())
       api(`/demandas/${dados.demandas[0].id}`)
         .then(mostrar)
         .catch(() => {});
@@ -204,7 +249,7 @@ export default function Demandas() {
       </div>
 
       <div
-        className="grade"
+        className="grade contadores"
         style={{
           gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
           marginBottom: 18,
@@ -268,7 +313,7 @@ export default function Demandas() {
         </button>
       )}
 
-      <div className="acoes" style={{ marginBottom: 14 }}>
+      <div className="acoes" id="filtros-demandas" style={{ marginBottom: 14 }}>
         <input
           className="entrada"
           style={{ maxWidth: 280 }}
@@ -327,7 +372,7 @@ export default function Demandas() {
       </div>
 
       <div
-        className="grade"
+        className={`grade${d ? " com-ficha" : ""}`}
         style={{
           gridTemplateColumns: "minmax(260px, 0.9fr) minmax(340px, 2fr)",
           alignItems: "start",
@@ -345,7 +390,7 @@ export default function Demandas() {
               <button
                 key={x.id}
                 className={`item ${d?.id === x.id ? "selecionado" : ""}`}
-                onClick={() => abrir(x.id)}
+                onClick={() => abrirDaLista(x.id)}
               >
                 <div
                   style={{
@@ -389,11 +434,22 @@ export default function Demandas() {
           )}
         </div>
 
-        <div className="card" style={{ minWidth: 0 }}>
+        <div
+          className="card ficha-demanda"
+          id="ficha-demanda"
+          style={{ minWidth: 0 }}
+        >
           {!d ? (
             <div className="vazio">Escolha uma demanda.</div>
           ) : (
             <>
+              <button
+                type="button"
+                className="btn pequeno voltar-lista"
+                onClick={voltarParaLista}
+              >
+                ← Voltar para a lista
+              </button>
               <div className="fraco">Protocolo #{d.protocolo}</div>
               <h2 style={{ fontSize: 24, margin: "2px 0 0" }}>{d.titulo}</h2>
               <div className="passos">
@@ -639,13 +695,86 @@ export default function Demandas() {
         />
       )}
       <style jsx>{`
+        :global(.voltar-lista) {
+          display: none;
+        }
         @media (max-width: 1000px) {
           :global(#grade-demandas) {
             grid-template-columns: 1fr !important;
           }
+          /* Uma coluna só: a lista rola com a página, sem caixa interna */
+          :global(#grade-demandas .lista-itens) {
+            max-height: none !important;
+            overflow: visible !important;
+          }
+          /* Com uma demanda aberta: some a lista, fica a ficha */
+          :global(#grade-demandas.com-ficha .lista-itens) {
+            display: none;
+          }
+          /* Sem demanda aberta: o aviso "Escolha uma demanda" só ocuparia espaço */
+          :global(#grade-demandas:not(.com-ficha) .ficha-demanda) {
+            display: none;
+          }
+          :global(.voltar-lista) {
+            display: inline-flex;
+            margin-bottom: 14px;
+          }
+        }
+        @media (max-width: 860px) {
+          /* Contadores compactos: 3 por linha; "Resolvida", que tem o resumo
+             embaixo, ocupa duas colunas na segunda linha */
+          :global(.contadores) {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+            margin-bottom: 14px !important;
+          }
+          :global(.contadores .stat) {
+            padding: 10px 12px;
+            min-width: 0;
+          }
+          :global(.contadores .stat:last-child) {
+            grid-column: span 2;
+          }
+          :global(.contadores .rotulo) {
+            font-size: 12.5px;
+            line-height: 1.25;
+          }
+          :global(.contadores .numero) {
+            font-size: 22px;
+            line-height: 1.2;
+          }
+          :global(.contadores .fraco) {
+            font-size: 12px;
+            line-height: 1.3;
+          }
+          /* Filtros: um por linha, na largura toda */
+          :global(#filtros-demandas .entrada) {
+            max-width: none !important;
+            flex: 1 1 100%;
+          }
+        }
+        @media (max-width: 360px) {
+          /* Celulares pequenos: menos folga para "Encaminhada" caber inteira */
+          :global(.contadores) {
+            gap: 6px !important;
+          }
+          :global(.contadores .stat) {
+            padding: 8px 6px 8px 8px;
+          }
+          :global(.contadores .rotulo) {
+            font-size: 11.5px;
+          }
         }
       `}</style>
     </Layout>
+  );
+}
+
+// Mesmo limite do CSS desta tela (lista e ficha em uma coluna só)
+function telaEstreita() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(max-width: 1000px)").matches
   );
 }
 
