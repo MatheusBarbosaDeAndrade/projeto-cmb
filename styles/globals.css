@@ -825,6 +825,14 @@ table.tabela {
   }
 }
 
+/* Início no celular: se o último quadro de números sobra sozinho
+   na linha (ex.: a Formiguinha tem 3), ele ocupa a linha inteira */
+@media (max-width: 860px) {
+  .inicio .inicio-numeros .stat:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
 /* ---------- responsivo ---------- */
 @media (max-width: 1100px) {
   .so-largo {
