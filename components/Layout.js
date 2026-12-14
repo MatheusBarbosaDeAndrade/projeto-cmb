@@ -62,9 +62,12 @@ const GRUPOS = [
   ["gestao", "Gestão"],
 ];
 
-// "Coordenação Exemplo" → "CE"
 function iniciais(nome = "") {
-  const partes = nome.trim().split(/\s+/).filter(Boolean);
+  const limpo = nome.trim().replace(/^Formiguinha\s+/i, "");
+  // Código de campo (ex.: "F-07"): letra e número, sem o traço
+  if (/^[A-Za-z]-?\d+$/.test(limpo))
+    return limpo.replace("-", "").toUpperCase();
+  const partes = limpo.split(/\s+/).filter(Boolean);
   const letras = [partes[0], partes.length > 1 ? partes.at(-1) : null]
     .filter(Boolean)
     .map((p) => p[0]);
