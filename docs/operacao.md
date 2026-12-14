@@ -63,6 +63,31 @@ Containers: `app` (API + telas; aplica as migrações ao subir), `database` (Pos
 
 É a mesma imagem e o mesmo compose, com outro `.env`, outro banco e outro domínio. Homologação e produção ficam **separadas**.
 
+## Vercel (alternativa ao servidor próprio)
+
+O app também roda na Vercel, com um Postgres gerenciado. O que muda em relação ao servidor próprio:
+
+| Item                 | Servidor próprio (compose)          | Vercel                                                                                         |
+| -------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Banco                | container PostGIS                   | Postgres gerenciado com `postgis`, `unaccent` e `pg_trgm` (Neon, Supabase), região São Paulo   |
+| Migrações            | aplicadas ao subir o container      | `npm run remoto:migrate`, da sua máquina, **antes** de publicar a versão nova                  |
+| Anexos de demandas   | disco (`PASTA_ANEXOS`)              | no banco (`demanda_anexo.conteudo`); fotos do Kobo ficam no Kobo (guardamos a URL)             |
+| Tamanho dos envios   | anexo até 10 MB, planilha até 25 MB | a Vercel recusa requisições acima de 4,5 MB: anexo até 3 MB, planilha até ~3 MB                |
+| Jobs diários         | container `jobs`                    | Vercel Cron (`vercel.json`) chamando `/api/v1/cron/<tarefa>` com `CRON_SECRET`                 |
+| Migração Base44, TSE | pela tela ou linha de comando       | só pela linha de comando, da sua máquina (`.env.remoto.local`); o botão da tela fica desligado |
+| Backup               | container `backup`                  | o do provedor do banco (confira retenção e teste a restauração)                                |
+
+Passo a passo:
+
+1. Crie o banco no provedor, **na região São Paulo** (dados pessoais, LGPD). Pegue a URL do _pooler_ e a URL direta.
+2. `cp infra/vercel.env.exemplo .env.remoto.local` e preencha. Para os comandos da sua máquina use a URL **direta** em `DATABASE_URL`.
+3. `npm run remoto:migrate` e, na primeira vez, a carga: `npm run remoto:seed -- --sem-demo` (com os brutos em `data/brutos/`).
+4. Na Vercel: importe o repositório (framework Next.js, sem mudar build). Em _Environment Variables_ cadastre as de `infra/vercel.env.exemplo`, com a URL do **pooler** em `DATABASE_URL`. O `vercel.json` já fixa a região `gru1` (São Paulo) e os crons.
+5. No Kobo, aponte o REST Service para `https://<domínio-na-vercel>/api/v1/kobo/webhook?formulario=cadastro&token=<KOBO_WEBHOOK_TOKEN>`.
+6. Os _preview deployments_ usam as mesmas variáveis, a menos que você as separe por ambiente: não aponte preview para o banco de produção.
+
+Os crons rodam em UTC: reconciliação do Kobo às 6h UTC (3h em Belém) e alertas às 10h UTC (7h em Belém). No plano Hobby a Vercel dispara cada cron uma vez por dia, em algum momento dentro da hora marcada.
+
 ## Depois da conferência da demo
 
 O Base44 continua no ar, só leitura, até a conferência. Depois que a coordenação aprovar o relatório da migração, os dados de lá são apagados. Guarde antes o relatório (Importação → Exportar CSV) e os arquivos brutos no bucket fechado.

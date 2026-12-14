@@ -51,6 +51,13 @@ export default rota({
   POST: {
     capacidade: "importar",
     fn: async (req, res, { usuario }) => {
+      // Na Vercel não há os arquivos brutos nem tempo de execução para a carga:
+      // ela roda da linha de comando, apontando para o banco remoto.
+      if (process.env.VERCEL)
+        throw new ErroHttp(
+          501,
+          "Nesta hospedagem a migração roda pela linha de comando (veja docs/operacao.md).",
+        );
       if (emExecucao) throw new ErroHttp(409, "Migração já está rodando");
       emExecucao = true;
       try {

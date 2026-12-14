@@ -5,7 +5,7 @@ import { prepararRegistros } from "lib/importacao/migracao.js";
 import { carregarReconhecedor } from "lib/bairros.js";
 import { gravarPessoa } from "lib/pessoas.js";
 import { geocodificarPessoasPendentes } from "lib/geocodificacao.js";
-import { atualizarViews } from "lib/views.js";
+import { atualizarViewsDepois } from "lib/views.js";
 
 export const config = { api: { bodyParser: { sizeLimit: "25mb" } } };
 
@@ -100,7 +100,7 @@ export default rota({
         "INSERT INTO importacao_execucao (tipo, usuario_id, concluida_em, relatorio) VALUES ('planilha', $1, now(), $2)",
         [usuario.id, relatorio],
       );
-      atualizarViews(database, { analisar: true }).catch(() => {});
+      await atualizarViewsDepois(database, { analisar: true });
       return relatorio;
     },
   },

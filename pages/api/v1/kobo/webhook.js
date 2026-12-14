@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import database from "infra/database.js";
 import { rota, ErroHttp } from "lib/api.js";
 import { processarEnvio } from "lib/kobo.js";
-import { atualizarViews } from "lib/views.js";
+import { atualizarViewsDepois } from "lib/views.js";
 
 export const config = { api: { bodyParser: { sizeLimit: "5mb" } } };
 
@@ -36,7 +36,7 @@ export default rota({
           formulario,
           assetUid: payload._xform_id_string || null,
         });
-        atualizarViews(database).catch(() => {});
+        await atualizarViewsDepois(database);
         return r;
       } catch (e) {
         if (/instanceID/.test(e.message)) throw new ErroHttp(400, e.message);

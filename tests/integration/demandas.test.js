@@ -224,3 +224,26 @@ describe("Reabertura de demanda encerrada", () => {
     expect(status).toBe(400);
   });
 });
+
+describe("Anexos", () => {
+  test("anexo enviado com a demanda é baixado com o mesmo conteúdo", async () => {
+    const conteudo = Buffer.from("ofício fictício de teste\n");
+    const { status, corpo } = await criar({
+      titulo: "[teste] demanda com anexo",
+      anexos: [
+        {
+          nome: "oficio-teste.txt",
+          tipo: "oficio",
+          conteudo_base64: conteudo.toString("base64"),
+        },
+      ],
+    });
+    expect(status).toBe(200);
+    const { anexos } = await detalhe(corpo.id);
+    expect(anexos).toHaveLength(1);
+    expect(anexos[0]).not.toHaveProperty("conteudo");
+    const r = await obter(`/api/v1/demandas/anexo/${anexos[0].id}`, coord);
+    expect(r.status).toBe(200);
+    expect(Buffer.from(await r.arrayBuffer()).equals(conteudo)).toBe(true);
+  });
+});
