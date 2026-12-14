@@ -24,7 +24,7 @@ Um banco geográfico único, uma API e as telas (gestão e mapa). **Nenhuma tela
 | Mapa           | MapLibre GL + OSM          | **MapLibre GL 5 + OpenStreetMap**                     | Igual                                                                                                                                                                                                         |
 | Geocodificação | Nominatim ou API paga      | **Nominatim (opcional) + aproximação**                | Com `NOMINATIM_URL`, geocodifica de verdade; sem ele, ponto aproximado dentro do bairro, **marcado** como `aprox_bairro`                                                                                      |
 | Infra          | Docker, região Brasil      | **Docker Compose** (`infra/compose.homologacao.yaml`) | App + PostGIS + Caddy (HTTPS) + jobs diários + backup diário                                                                                                                                                  |
-| Autenticação   | —                          | Sessão em cookie HttpOnly + **TOTP** (RFC 6238)       | Segundo fator com qualquer app autenticador; sem dependência externa                                                                                                                                          |
+| Autenticação   | —                          | Sessão em cookie HttpOnly + **TOTP** (RFC 6238)       | Segundo fator com qualquer app autenticador; sem dependência externa. QR code no 1º acesso; "lembrar este aparelho" pede o código só uma vez a cada 30 dias por aparelho (a senha, sempre)                    |
 
 ## Papéis
 

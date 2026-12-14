@@ -4,12 +4,12 @@ JSON. Autenticação por cookie de sessão (`bt_sessao`, HttpOnly) **com segundo
 
 ## Autenticação
 
-| Método | Rota              | Corpo              | Resposta                                                                   |
-| ------ | ----------------- | ------------------ | -------------------------------------------------------------------------- |
-| POST   | `/auth/login`     | `{ email, senha }` | `{ etapa: 2, configurar }` — `configurar` traz o segredo TOTP no 1º acesso |
-| POST   | `/auth/verificar` | `{ codigo }`       | `{ ok, papel }` — libera a sessão                                          |
-| POST   | `/auth/sair`      | —                  |                                                                            |
-| GET    | `/me`             | —                  | usuário, capacidades do papel, alertas não lidos                           |
+| Método | Rota              | Corpo                  | Resposta                                                                                                                                                                                                     |
+| ------ | ----------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| POST   | `/auth/login`     | `{ email, senha }`     | `{ etapa: 2, configurar, dias_lembrar }` — `configurar` traz o segredo TOTP, a URI `otpauth://` e o QR code (SVG) no 1º acesso. Em aparelho lembrado: `{ etapa: "pronto", papel }`, com a sessão já liberada |
+| POST   | `/auth/verificar` | `{ codigo, lembrar? }` | `{ ok, papel }` — libera a sessão. Com `lembrar: true`, grava o cookie `bt_dispositivo` (aparelho confiável por `dias_lembrar` dias)                                                                         |
+| POST   | `/auth/sair`      | —                      |                                                                                                                                                                                                              |
+| GET    | `/me`             | —                      | usuário, capacidades do papel, alertas não lidos                                                                                                                                                             |
 
 ## Cadastros
 

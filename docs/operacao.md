@@ -53,7 +53,7 @@ npm run bairros:geojson -- data/brutos/bairros_belem.geojson nome   # malha ofic
 3. `cp infra/homologacao.env.exemplo infra/homologacao.env` e preencher **todas** as senhas e tokens.
 4. `docker compose -p bt-homolog -f infra/compose.homologacao.yaml --env-file infra/homologacao.env up -d --build`
 5. Carga: copiar os brutos para `data/brutos/` na VM e rodar `… exec app node scripts/seed.mjs --sem-demo`.
-6. Cada usuário entra com a senha inicial e cadastra o segundo fator no primeiro login. Para criar os usuários reais, use `/usuarios`.
+6. Cada usuário entra com a senha inicial e cadastra o segundo fator no primeiro login, lendo o QR code da tela com o app autenticador (ou, no celular, pelo link "Abrir no app autenticador"). Marcando "Lembrar este aparelho", o código só é pedido de novo naquele aparelho depois de 30 dias. Para criar os usuários reais, use `/usuarios`. Aparelho perdido ou trocado: "Resetar 2FA" na linha do usuário, que também faz os aparelhos lembrados pedirem o código de novo.
 
 Containers: `app` (API + telas; aplica as migrações ao subir), `database` (PostGIS), `jobs` (cron: reconciliação do Kobo às 3h e alertas de prazo às 7h), `backup` (pg_dump diário às 2h30, guarda 14 dias) e `caddy` (HTTPS).
 

@@ -1,6 +1,7 @@
 import database from "infra/database.js";
 import { rota, ErroHttp, inteiro } from "lib/api.js";
 import { hashSenha } from "lib/auth/senha.js";
+import { esquecerDispositivos } from "lib/auth/dispositivo.js";
 import { PAPEIS } from "lib/auth/permissoes.js";
 import { registrarAuditoria } from "lib/pessoas.js";
 import { vincularPorTerritorio } from "lib/equipes.js";
@@ -134,10 +135,13 @@ export default rota({
             b.nova_senha ? hashSenha(b.nova_senha) : null,
           ],
         );
-        if (b.ativo === false || b.resetar_mfa || b.nova_senha)
+        if (b.ativo === false || b.resetar_mfa || b.nova_senha) {
           await database.query("DELETE FROM sessao WHERE usuario_id = $1", [
             id,
           ]);
+          // Aparelhos lembrados voltam a pedir o código de 6 dígitos
+          await esquecerDispositivos(database, id);
+        }
         await registrarAuditoria(database, {
           usuario_id: usuario.id,
           acao: "editar",
