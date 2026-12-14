@@ -51,6 +51,23 @@ export function enviar(rota, cookie, corpo, metodo = "POST") {
   });
 }
 
+// E-mail único para um usuário criado por teste; removerUsuariosDeTeste apaga
+// todos eles (e a auditoria da criação) ao final.
+export function emailDeTeste(rotulo) {
+  return `teste-${rotulo}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@exemplo.org`;
+}
+
+export async function removerUsuariosDeTeste(rotulo) {
+  const { rows } = await database.query(
+    "DELETE FROM usuario WHERE email LIKE $1 RETURNING id",
+    [`teste-${rotulo}-%@exemplo.org`],
+  );
+  await database.query(
+    "DELETE FROM auditoria WHERE tabela = 'usuario' AND registro_id = ANY($1::int[])",
+    [rows.map((r) => r.id)],
+  );
+}
+
 export async function encerrar() {
   await database.end();
 }
