@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSessao } from "./Sessao.js";
 import { api } from "./cliente.js";
 import Icone from "./Icone.js";
@@ -76,6 +76,17 @@ function iniciais(nome = "") {
 export default function Layout({ titulo, exige, children }) {
   const { sessao, carregando } = useSessao();
   const router = useRouter();
+  // Painel "Mais" do celular. Guarda em qual endereço foi aberto: ao trocar
+  // de tela ele deixa de valer e o painel fecha sozinho.
+  const [maisAbertoEm, setMaisAbertoEm] = useState(null);
+  const maisAberto = maisAbertoEm === router.asPath;
+  const fecharMais = () => setMaisAbertoEm(null);
+  useEffect(() => {
+    if (!maisAberto) return;
+    const esc = (e) => e.key === "Escape" && setMaisAbertoEm(null);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [maisAberto]);
 
   useEffect(() => {
     if (!carregando && !sessao) router.replace("/login");
@@ -198,7 +209,77 @@ export default function Layout({ titulo, exige, children }) {
                 </Link>
               );
             })}
+          <button
+            type="button"
+            className={
+              maisAberto ||
+              itens.some((i) => !i.celular && router.pathname === i.href)
+                ? "ativo"
+                : ""
+            }
+            aria-expanded={maisAberto}
+            aria-controls="painel-mais"
+            onClick={() => setMaisAbertoEm(maisAberto ? null : router.asPath)}
+          >
+            <Icone nome="mais" tamanho={22} />
+            Mais
+          </button>
         </nav>
+        {maisAberto && (
+          <div
+            className="mais-fundo"
+            onClick={(e) => e.target === e.currentTarget && fecharMais()}
+          >
+            <div
+              className="mais-painel"
+              id="painel-mais"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mais opções"
+            >
+              <div className="usuario-linha">
+                <span className="avatar" aria-hidden="true">
+                  {iniciais(sessao.usuario.nome)}
+                </span>
+                <div className="usuario-dados">
+                  <b>{sessao.usuario.nome}</b>
+                  <span>
+                    {sessao.usuario.papel_nome}
+                    {sessao.usuario.equipe_nome
+                      ? `, ${sessao.usuario.equipe_nome}`
+                      : ""}
+                  </span>
+                </div>
+                {sessao.ambiente && sessao.ambiente !== "Produção" && (
+                  <span className="selo-ambiente">{sessao.ambiente}</span>
+                )}
+              </div>
+              {itens.some((i) => !i.celular) && (
+                <nav className="mais-itens" aria-label="Outras telas">
+                  {itens
+                    .filter((i) => !i.celular)
+                    .map((i) => (
+                      <Link
+                        key={i.href}
+                        href={i.href}
+                        className={router.pathname === i.href ? "ativo" : ""}
+                        aria-current={
+                          router.pathname === i.href ? "page" : undefined
+                        }
+                      >
+                        <Icone nome={i.icone} />
+                        {i.rotulo}
+                      </Link>
+                    ))}
+                </nav>
+              )}
+              <button type="button" className="mais-sair" onClick={sair}>
+                <Icone nome="sair" />
+                Sair
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </>
   );

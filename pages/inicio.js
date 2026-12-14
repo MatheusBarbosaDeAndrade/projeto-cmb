@@ -24,7 +24,7 @@ export default function Inicio() {
 
   return (
     <Layout titulo="Início" exige="verCadastros">
-      <div className="celular">
+      <div className="celular inicio">
         <div className="celular-topo">
           <div className="sub">
             {u?.papel_nome}
@@ -41,7 +41,7 @@ export default function Inicio() {
         </div>
 
         <div
-          className="grade"
+          className="grade inicio-numeros"
           style={{ gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 16 }}
         >
           <div className="card stat">
@@ -68,7 +68,10 @@ export default function Inicio() {
           </div>
         </div>
 
-        <div className="grade" style={{ gap: 12, marginBottom: 16 }}>
+        <div
+          className="grade inicio-acoes"
+          style={{ gap: 12, marginBottom: 16 }}
+        >
           <Link className="btn primario grande" href="/cadastros?novo=1">
             + Novo cadastro
           </Link>
@@ -83,7 +86,7 @@ export default function Inicio() {
           )}
         </div>
 
-        <div className="card">
+        <div className="card inicio-envios">
           <h2>Últimos envios do Kobo</h2>
           {!d && <Carregando texto="Carregando envios…" />}
           {d?.ultimos_envios.map((e) => (
