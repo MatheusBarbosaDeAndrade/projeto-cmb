@@ -29,7 +29,11 @@ export async function api(caminho, { metodo = "GET", corpo, ...resto } = {}) {
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/login";
     }
-    throw new ErroApi(resp.status, dados?.erro || `Erro ${resp.status}`);
+    const padrao =
+      resp.status === 413
+        ? "Arquivo grande demais para enviar. Tente um arquivo menor."
+        : `Erro ${resp.status}`;
+    throw new ErroApi(resp.status, dados?.erro || padrao);
   }
   return dados;
 }

@@ -52,6 +52,7 @@ O login tem **dois fatores**: depois da senha, o código de 6 dígitos do app au
 | `npm run kobo:reconciliar`       | Job diário: puxa envios pela API v2 do Kobo                              |
 | `npm run kobo:simular -- [url]`  | Manda um envio de teste para o webhook (ensaio sem celular)              |
 | `npm run alertas`                | Job diário: alertas de demandas paradas além do prazo                    |
+| `npm run remoto:migrate`         | Migrações no banco remoto (Vercel), lendo `.env.remoto.local`            |
 | `npm test`                       | Testes (unidade + integração; a integração exige `npm run dev` e o seed) |
 
 ### Hook de pre-commit
@@ -66,5 +67,5 @@ Se o hook falhar com `util.styleText is not a function`, o Git está usando um N
 - [docs/api.md](docs/api.md) — API REST
 - [docs/roteiro-demo.md](docs/roteiro-demo.md) — os 7 passos da demo de 11/11
 - [docs/kobo.md](docs/kobo.md) — integração, configuração e Kobo hospedado × servidor próprio
-- [docs/operacao.md](docs/operacao.md) — dados reais, servidor de homologação, backup
+- [docs/operacao.md](docs/operacao.md) — dados reais, servidor de homologação, Vercel, backup
 - [docs/decisoes-e-estimativas.md](docs/decisoes-e-estimativas.md) — prazo/esforço até produção, custo mensal, problemas de dados, decisões para o Philipe

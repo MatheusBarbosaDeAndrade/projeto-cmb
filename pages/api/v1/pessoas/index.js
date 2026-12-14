@@ -4,7 +4,7 @@ import { escopoPessoa } from "lib/auth/permissoes.js";
 import { padronizarPessoa, gravarPessoa } from "lib/pessoas.js";
 import { somenteDigitos } from "lib/validacao.js";
 import { geocodificarPessoasPendentes } from "lib/geocodificacao.js";
-import { atualizarViews } from "lib/views.js";
+import { atualizarViewsDepois } from "lib/views.js";
 
 export default rota({
   // Busca por nome, CPF, telefone 1 ou telefone 2 (do mais recente ao mais antigo)
@@ -102,7 +102,7 @@ export default rota({
         }),
       );
       await geocodificarPessoasPendentes(database);
-      atualizarViews(database).catch(() => {});
+      await atualizarViewsDepois(database);
       return { id: resultado.pessoaId, unido: resultado.unido };
     },
   },

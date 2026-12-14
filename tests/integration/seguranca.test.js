@@ -245,6 +245,24 @@ describe("401: rota privada sem sessão válida", () => {
   });
 });
 
+describe("401: jobs do cron exigem o CRON_SECRET", () => {
+  test.each(["alertas", "kobo-reconciliar"])(
+    "GET /api/v1/cron/%s sem o segredo, com cookie ou com segredo errado",
+    async (tarefa) => {
+      const rota = `${URL_BASE}/api/v1/cron/${tarefa}`;
+      const tentativas = [
+        {},
+        { cookie: coord },
+        { authorization: "Bearer segredo-errado" },
+      ];
+      for (const headers of tentativas) {
+        const r = await fetch(rota, { headers });
+        expect(r.status).toBe(401);
+      }
+    },
+  );
+});
+
 describe("403: papel sem a capacidade exigida", () => {
   test.each([
     ["formiguinha", "/api/v1/demandas"],
