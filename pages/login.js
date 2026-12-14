@@ -10,6 +10,7 @@ export function getServerSideProps() {
 }
 
 // Login com dois fatores: e-mail + senha, depois o código de 6 dígitos do app autenticador.
+// Em aparelho lembrado (marcado no 2º passo) o login termina já na senha.
 export default function Login({ ambiente }) {
   const [etapa, setEtapa] = useState(1);
   const [email, setEmail] = useState("");
@@ -19,6 +20,8 @@ export default function Login({ ambiente }) {
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [verSenha, setVerSenha] = useState(false);
+  const [lembrar, setLembrar] = useState(true);
+  const [diasLembrar, setDiasLembrar] = useState(30);
   const refs = useRef([]);
 
   async function continuar(e) {
@@ -30,7 +33,12 @@ export default function Login({ ambiente }) {
         metodo: "POST",
         corpo: { email, senha },
       });
+      if (r.etapa === "pronto") {
+        window.location.href = inicioDoPapel(r.papel);
+        return;
+      }
       setConfigurar(r.configurar);
+      setDiasLembrar(r.dias_lembrar);
       setEtapa(2);
       setTimeout(() => refs.current[0]?.focus(), 50);
     } catch (e2) {
@@ -47,7 +55,7 @@ export default function Login({ ambiente }) {
     try {
       const r = await api("/auth/verificar", {
         metodo: "POST",
-        corpo: { codigo: digitos.join("") },
+        corpo: { codigo: digitos.join(""), lembrar },
       });
       window.location.href = inicioDoPapel(r.papel);
     } catch (e2) {
@@ -147,8 +155,25 @@ export default function Login({ ambiente }) {
             {configurar ? (
               <div className="muted" style={{ fontSize: 14 }}>
                 <p style={{ marginTop: 0 }}>
-                  Primeiro acesso: cadastre este segredo no seu app autenticador
-                  (Google Authenticator, Authy…) e digite o código gerado.
+                  Primeiro acesso: no app autenticador (Google Authenticator,
+                  Authy…) toque em <b>+</b> e em <b>Ler código QR</b>, aponte a
+                  câmera para o código abaixo e digite o número de 6 dígitos que
+                  aparecer.
+                </p>
+                <p style={{ textAlign: "center" }}>
+                  {/* SVG gerado pelo servidor: não há o que otimizar com next/image */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`data:image/svg+xml;utf8,${encodeURIComponent(configurar.qr)}`}
+                    alt="Código QR para o app autenticador"
+                    width={200}
+                    height={200}
+                  />
+                </p>
+                <p>
+                  Está no celular? Toque em{" "}
+                  <a href={configurar.uri}>Abrir no app autenticador</a>. Não
+                  consegue ler o código? Digite esta chave no app:
                 </p>
                 <p>
                   <code
@@ -160,9 +185,6 @@ export default function Login({ ambiente }) {
                   >
                     {configurar.segredo}
                   </code>
-                </p>
-                <p>
-                  <a href={configurar.uri}>Abrir no app autenticador</a>
                 </p>
               </div>
             ) : (
@@ -189,6 +211,27 @@ export default function Login({ ambiente }) {
                 />
               ))}
             </div>
+            <label
+              className="muted"
+              style={{
+                display: "flex",
+                gap: 8,
+                alignItems: "flex-start",
+                fontSize: 14,
+                marginBottom: 12,
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={lembrar}
+                onChange={(e) => setLembrar(e.target.checked)}
+                style={{ marginTop: 3 }}
+              />
+              <span>
+                Lembrar este aparelho por {diasLembrar} dias (nele, só a senha).
+                Não marque em computador compartilhado.
+              </span>
+            </label>
             {erro && (
               <div className="erro-msg" style={{ marginBottom: 12 }}>
                 {erro}

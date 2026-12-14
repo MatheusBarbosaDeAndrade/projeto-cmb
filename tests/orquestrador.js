@@ -57,15 +57,19 @@ export function emailDeTeste(rotulo) {
   return `teste-${rotulo}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@exemplo.org`;
 }
 
+// A auditoria feita PELOS usuários de teste (ex.: o login) sai antes deles.
 export async function removerUsuariosDeTeste(rotulo) {
   const { rows } = await database.query(
-    "DELETE FROM usuario WHERE email LIKE $1 RETURNING id",
+    "SELECT id FROM usuario WHERE email LIKE $1",
     [`teste-${rotulo}-%@exemplo.org`],
   );
+  const ids = rows.map((r) => r.id);
   await database.query(
-    "DELETE FROM auditoria WHERE tabela = 'usuario' AND registro_id = ANY($1::int[])",
-    [rows.map((r) => r.id)],
+    `DELETE FROM auditoria WHERE usuario_id = ANY($1::int[])
+        OR (tabela = 'usuario' AND registro_id = ANY($1::int[]))`,
+    [ids],
   );
+  await database.query("DELETE FROM usuario WHERE id = ANY($1::int[])", [ids]);
 }
 
 export async function encerrar() {
