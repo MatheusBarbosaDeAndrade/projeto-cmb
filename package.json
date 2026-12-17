@@ -25,6 +25,7 @@
     "remoto:migrate": "node --env-file=.env.remoto.local scripts/migrar.mjs",
     "remoto:seed": "npm run dados:exemplo && node --env-file=.env.remoto.local scripts/seed.mjs",
     "remoto:totp": "node --env-file=.env.remoto.local scripts/totp.mjs",
+    "remoto:backup": "node --env-file=.env.remoto.local scripts/backup.mjs",
     "lint:check": "prettier --check .",
     "lint:fix": "prettier --write .",
     "lint:eslint:check": "eslint .",

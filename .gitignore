@@ -7,3 +7,6 @@ data/brutos
 data/exemplo
 data/anexos
 infra/homologacao.env
+.env.remoto.local
+# backups do banco (dados pessoais)
+backups

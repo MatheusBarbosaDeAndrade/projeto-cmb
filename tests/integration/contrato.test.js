@@ -99,6 +99,7 @@ test("GET /api/v1/usuarios: lista de usuários sem dados sensíveis", async () =
       apelido: "string|null",
       kobo_username: "string|null",
       mfa_ativo: "boolean",
+      mfa_metodo: "string",
       ativo: "boolean",
     });
 });

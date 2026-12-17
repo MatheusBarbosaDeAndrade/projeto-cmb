@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Head from "next/head";
 import { api } from "components/cliente.js";
 import { inicioDoPapel } from "components/Sessao.js";
@@ -9,7 +9,8 @@ export function getServerSideProps() {
   return { props: { ambiente: process.env.AMBIENTE || "Homologação" } };
 }
 
-// Login com dois fatores: e-mail + senha, depois o código de 6 dígitos do app autenticador.
+// Login com dois fatores: e-mail + senha, depois o código de 6 dígitos do app
+// autenticador ou do e-mail (conforme o usuário, definido em /usuarios).
 // Em aparelho lembrado (marcado no 2º passo) o login termina já na senha.
 export default function Login({ ambiente }) {
   const [etapa, setEtapa] = useState(1);
@@ -22,7 +23,19 @@ export default function Login({ ambiente }) {
   const [verSenha, setVerSenha] = useState(false);
   const [lembrar, setLembrar] = useState(true);
   const [diasLembrar, setDiasLembrar] = useState(30);
+  const [metodo, setMetodo] = useState("totp");
+  const [emailMascarado, setEmailMascarado] = useState("");
+  const [aguardar, setAguardar] = useState(0);
+  const [validadeMin, setValidadeMin] = useState(10);
+  const [aviso, setAviso] = useState("");
   const refs = useRef([]);
+
+  // Contagem para liberar o "Reenviar código"
+  useEffect(() => {
+    if (aguardar <= 0) return;
+    const t = setTimeout(() => setAguardar((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [aguardar]);
 
   async function continuar(e) {
     e.preventDefault();
@@ -37,8 +50,13 @@ export default function Login({ ambiente }) {
         window.location.href = inicioDoPapel(r.papel);
         return;
       }
-      setConfigurar(r.configurar);
+      setConfigurar(r.configurar ?? null);
       setDiasLembrar(r.dias_lembrar);
+      setMetodo(r.metodo ?? "totp");
+      setEmailMascarado(r.email ?? "");
+      setAguardar(r.aguardar ?? 0);
+      if (r.validade_min) setValidadeMin(r.validade_min);
+      setAviso("");
       setEtapa(2);
       setTimeout(() => refs.current[0]?.focus(), 50);
     } catch (e2) {
@@ -64,6 +82,20 @@ export default function Login({ ambiente }) {
       refs.current[0]?.focus();
     } finally {
       setEnviando(false);
+    }
+  }
+
+  async function reenviar() {
+    setErro("");
+    setAviso("");
+    try {
+      const r = await api("/auth/reenviar", { metodo: "POST" });
+      setAguardar(r.aguardar);
+      setAviso("Enviamos um novo código. Use o do último e-mail.");
+      setDigitos(["", "", "", "", "", ""]);
+      refs.current[0]?.focus();
+    } catch (e2) {
+      setErro(e2.message);
     }
   }
 
@@ -152,7 +184,13 @@ export default function Login({ ambiente }) {
           <form className="login-card" onSubmit={entrar}>
             <div className="etapa">ETAPA 2 DE 2</div>
             <h1>Código de verificação</h1>
-            {configurar ? (
+            {metodo === "email" ? (
+              <p className="muted" style={{ marginTop: 0 }}>
+                Enviamos um código de 6 dígitos para <b>{emailMascarado}</b>.
+                Ele vale por {validadeMin} minutos. Não chegou? Olhe a caixa de
+                spam.
+              </p>
+            ) : configurar ? (
               <div className="muted" style={{ fontSize: 14 }}>
                 <p style={{ marginTop: 0 }}>
                   Primeiro acesso: no app autenticador (Google Authenticator,
@@ -232,6 +270,11 @@ export default function Login({ ambiente }) {
                 Não marque em computador compartilhado.
               </span>
             </label>
+            {aviso && !erro && (
+              <div className="ok-msg" style={{ marginBottom: 12 }}>
+                {aviso}
+              </div>
+            )}
             {erro && (
               <div className="erro-msg" style={{ marginBottom: 12 }}>
                 {erro}
@@ -243,6 +286,19 @@ export default function Login({ ambiente }) {
             >
               Entrar
             </button>
+            {metodo === "email" && (
+              <button
+                type="button"
+                className="btn"
+                style={{ width: "100%", marginTop: 10 }}
+                disabled={aguardar > 0}
+                onClick={reenviar}
+              >
+                {aguardar > 0
+                  ? `Reenviar código (${aguardar} s)`
+                  : "Reenviar código"}
+              </button>
+            )}
             <button
               type="button"
               className="btn"

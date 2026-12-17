@@ -4,6 +4,11 @@ import Carregando from "components/Carregando.js";
 import { useSessao } from "components/Sessao.js";
 import { api } from "components/cliente.js";
 
+const METODOS_MFA = {
+  totp: "App autenticador",
+  email: "Código por e-mail",
+};
+
 // Coordenação: usuários (papel, equipe, segundo fator), equipes (vínculo Guerreiro),
 // categorias de demanda e órgãos (listas editáveis).
 export default function Usuarios() {
@@ -18,6 +23,7 @@ export default function Usuarios() {
     equipe_id: "",
     apelido: "",
     kobo_username: "",
+    mfa_metodo: "totp",
   });
   const [eq, setEq] = useState({ nome: "", regiao: "", guerreiro_id: "" });
   const [cat, setCat] = useState("");
@@ -151,6 +157,34 @@ export default function Usuarios() {
                     {u.kobo_username || "—"}
                   </td>
                   <td data-rotulo="2º fator">
+                    <select
+                      className="entrada"
+                      style={{ padding: "5px 8px", marginBottom: 4 }}
+                      value={u.mfa_metodo}
+                      aria-label="Método do segundo fator"
+                      onChange={(e) =>
+                        confirm(
+                          e.target.value === "email"
+                            ? "Passar para código por e-mail? O código vai para o e-mail do usuário a cada login (fora dos aparelhos lembrados). É mais simples, mas menos seguro que o app."
+                            : "Passar para o app autenticador? O usuário lê o QR code no próximo login.",
+                        ) &&
+                        enviar(
+                          "PUT",
+                          {
+                            tipo: "usuario",
+                            id: u.id,
+                            mfa_metodo: e.target.value,
+                          },
+                          "Segundo fator alterado",
+                        )
+                      }
+                    >
+                      {Object.entries(METODOS_MFA).map(([k, v]) => (
+                        <option key={k} value={k}>
+                          {v}
+                        </option>
+                      ))}
+                    </select>{" "}
                     {u.mfa_ativo ? (
                       <span className="etiqueta verde">ativo</span>
                     ) : (
@@ -203,7 +237,9 @@ export default function Usuarios() {
               await enviar(
                 "POST",
                 { tipo: "usuario", ...novo },
-                "Usuário criado — ele configura o app autenticador no primeiro login",
+                novo.mfa_metodo === "email"
+                  ? "Usuário criado — o código chega no e-mail dele a cada login"
+                  : "Usuário criado — ele configura o app autenticador no primeiro login",
               )
             )
               setNovo({
@@ -286,6 +322,19 @@ export default function Usuarios() {
                 setNovo({ ...novo, kobo_username: e.target.value })
               }
             />
+          </label>
+          <label className="campo">
+            <span>Segundo fator</span>
+            <select
+              value={novo.mfa_metodo}
+              onChange={(e) => setNovo({ ...novo, mfa_metodo: e.target.value })}
+            >
+              {Object.entries(METODOS_MFA).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
           </label>
           <div className="campo" style={{ justifyContent: "flex-end" }}>
             <button className="btn primario">Criar usuário</button>

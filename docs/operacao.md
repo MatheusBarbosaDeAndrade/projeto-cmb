@@ -53,7 +53,7 @@ npm run bairros:geojson -- data/brutos/bairros_belem.geojson nome   # malha ofic
 3. `cp infra/homologacao.env.exemplo infra/homologacao.env` e preencher **todas** as senhas e tokens.
 4. `docker compose -p bt-homolog -f infra/compose.homologacao.yaml --env-file infra/homologacao.env up -d --build`
 5. Carga: copiar os brutos para `data/brutos/` na VM e rodar `… exec app node scripts/seed.mjs --sem-demo`.
-6. Cada usuário entra com a senha inicial e cadastra o segundo fator no primeiro login, lendo o QR code da tela com o app autenticador (ou, no celular, pelo link "Abrir no app autenticador"). Marcando "Lembrar este aparelho", o código só é pedido de novo naquele aparelho depois de 30 dias. Para criar os usuários reais, use `/usuarios`. Aparelho perdido ou trocado: "Resetar 2FA" na linha do usuário, que também faz os aparelhos lembrados pedirem o código de novo.
+6. Cada usuário entra com a senha inicial e cadastra o segundo fator no primeiro login, lendo o QR code da tela com o app autenticador (ou, no celular, pelo link "Abrir no app autenticador"). Marcando "Lembrar este aparelho", o código só é pedido de novo naquele aparelho depois de 30 dias. Para criar os usuários reais, use `/usuarios`. Aparelho perdido ou trocado: "Resetar 2FA" na linha do usuário, que também faz os aparelhos lembrados pedirem o código de novo. Quem não consegue usar o app pode receber o código **por e-mail** (coluna "2º fator" em `/usuarios`; ver "Código por e-mail" abaixo).
 
 Containers: `app` (API + telas; aplica as migrações ao subir), `database` (PostGIS), `jobs` (cron: reconciliação do Kobo às 3h e alertas de prazo às 7h), `backup` (pg_dump diário às 2h30, guarda 14 dias) e `caddy` (HTTPS).
 
@@ -75,7 +75,7 @@ O app também roda na Vercel, com um Postgres gerenciado. O que muda em relaçã
 | Tamanho dos envios   | anexo até 10 MB, planilha até 25 MB | a Vercel recusa requisições acima de 4,5 MB: anexo até 3 MB, planilha até ~3 MB                |
 | Jobs diários         | container `jobs`                    | Vercel Cron (`vercel.json`) chamando `/api/v1/cron/<tarefa>` com `CRON_SECRET`                 |
 | Migração Base44, TSE | pela tela ou linha de comando       | só pela linha de comando, da sua máquina (`.env.remoto.local`); o botão da tela fica desligado |
-| Backup               | container `backup`                  | o do provedor do banco (confira retenção e teste a restauração)                                |
+| Backup               | container `backup`                  | `npm run remoto:backup`, da sua máquina (ver abaixo); o do provedor só volta poucas horas      |
 
 Passo a passo:
 
@@ -87,6 +87,38 @@ Passo a passo:
 6. Os _preview deployments_ usam as mesmas variáveis, a menos que você as separe por ambiente: não aponte preview para o banco de produção.
 
 Os crons rodam em UTC: reconciliação do Kobo às 6h UTC (3h em Belém) e alertas às 10h UTC (7h em Belém). No plano Hobby a Vercel dispara cada cron uma vez por dia, em algum momento dentro da hora marcada.
+
+### Backup na Vercel
+
+O plano gratuito da Neon só permite voltar poucas horas no tempo. Faça um backup próprio **pelo menos uma vez por semana** (e antes de toda migração ou carga):
+
+```sh
+npm run remoto:backup                       # grava em backups/bt_remoto_AAAA-MM-DD_HHMM.dump
+npm run remoto:backup -- --pasta /caminho   # outra pasta (ou a variável BACKUP_PASTA)
+npm run remoto:backup -- --manter 30        # quantos arquivos guardar (padrão 14)
+```
+
+Precisa do `pg_dump`/`pg_restore` na máquina, de versão **igual ou maior** que a do banco (`sudo apt install postgresql-client`). O comando usa a conexão direta (troca o host do pooler sozinho), confere se o arquivo abre no `pg_restore` e se traz as tabelas principais, e apaga os mais antigos. O arquivo tem dados pessoais: fica com permissão só do seu usuário, a pasta `backups/` está no `.gitignore`, e a cópia para fora da máquina deve ir para um local protegido.
+
+Para testar a restauração sem tocar em nada, use um container descartável:
+
+```sh
+docker run -d --rm --name bt-restauracao -e POSTGRES_PASSWORD=teste -p 55432:5432 postgis/postgis:18-3.6-alpine
+PGPASSWORD=teste pg_restore --no-owner --no-acl -h localhost -p 55432 -U postgres -d postgres backups/bt_remoto_AAAA-MM-DD_HHMM.dump
+PGPASSWORD=teste psql -h localhost -p 55432 -U postgres -c "SELECT count(*) FROM pessoa"
+docker stop bt-restauracao
+```
+
+## Código por e-mail (Resend)
+
+O segundo fator é escolhido por usuário em `/usuarios`: **app autenticador** (padrão, mais seguro) ou **código por e-mail** (mais simples: quem acessa o e-mail da pessoa recebe o código). Trocar o método recomeça o segundo fator, como o "Resetar 2FA". O código vale 10 minutos e uma vez; só o último enviado vale; 5 erros o invalidam; "Reenviar" só depois de 60 s e no máximo 5 por hora.
+
+O envio usa o [Resend](https://resend.com) (plano gratuito: 3.000 e-mails/mês, 100/dia). Variáveis (na Vercel ou no `.env` do servidor):
+
+- `RESEND_API_KEY` — Resend → _API Keys_.
+- `EMAIL_REMETENTE` — ex.: `Base Territorial <nao-responda@seudominio.com.br>`, com o domínio verificado no Resend (_Domains_: registros SPF e DKIM no DNS). **Sem domínio próprio** (só o endereço `*.vercel.app`), deixe em branco: o remetente padrão `onboarding@resend.dev` só entrega no e-mail da própria conta Resend, o que serve para testar, não para a equipe.
+
+Sem `RESEND_API_KEY`: em desenvolvimento o e-mail só aparece no console do `npm run dev` (o código vem no assunto); em produção o login de quem usa e-mail falha com uma mensagem clara. O CI roda o build de produção com `EMAIL_SIMULADO=1`, que libera esse modo "só console"; não use essa variável em homologação ou produção (na produção da Vercel ela é ignorada).
 
 ## Depois da conferência da demo
 

@@ -24,6 +24,8 @@ jobs:
       POSTGRES_USER: local_user
       POSTGRES_DB: local_db
       POSTGRES_PASSWORD: local_password
+      # Segundo fator por e-mail sem Resend: o código só vai para o log do app
+      EMAIL_SIMULADO: "1"
 
     services:
       database:
