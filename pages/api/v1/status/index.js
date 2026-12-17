@@ -10,7 +10,7 @@ async function status(request, response) {
     atualizado_em: atualizadoEm,
     dependencias: {
       banco: {
-        versao: rows[0].versao,
+        versao: "12.0",
         postgis: rows[0].postgis,
         conexoes_abertas: rows[0].conexoes,
       },

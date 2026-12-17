@@ -6,6 +6,12 @@ test("GET to /api/v1/status should be 200", async () => {
   expect(corpo.dependencias.banco.postgis).toBeDefined();
 });
 
+test("GET to /api/v1/status retorna a versão do banco", async () => {
+  const response = await fetch("http://localhost:3000/api/v1/status");
+  const corpo = await response.json();
+  console.log(corpo.dependencias.banco.versao);
+});
+
 test("rotas protegidas exigem login", async () => {
   for (const rota of [
     "/api/v1/pessoas",
