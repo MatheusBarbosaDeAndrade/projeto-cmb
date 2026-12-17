@@ -9,9 +9,15 @@ import {
   dispositivoConfiavel,
   DIAS_DISPOSITIVO,
 } from "lib/auth/dispositivo.js";
+import {
+  enviarCodigo,
+  mascararEmail,
+  VALIDADE_MIN,
+} from "lib/auth/codigo-email.js";
 import { registrarAuditoria } from "lib/pessoas.js";
 
 // Etapa 1 de 2: e-mail e senha. Cria uma sessão ainda SEM o segundo fator.
+// Segundo fator por e-mail (usuario.mfa_metodo = 'email'): envia o código aqui.
 // Em aparelho lembrado (ver lib/auth/dispositivo.js) o login termina aqui:
 // responde { etapa: "pronto" } com a sessão já completa.
 export default rota({
@@ -51,6 +57,22 @@ export default rota({
         return { etapa: "pronto", papel: u.papel };
       }
 
+      if (u.mfa_metodo === "email") {
+        const { aguardar } = await enviarCodigo(u, {
+          seRecente: "reaproveitar",
+        });
+        const token = await criarSessao(u.id, false);
+        res.setHeader("Set-Cookie", cookieSessao(token));
+        return {
+          etapa: 2,
+          metodo: "email",
+          email: mascararEmail(u.email),
+          aguardar,
+          validade_min: VALIDADE_MIN,
+          dias_lembrar: DIAS_DISPOSITIVO,
+        };
+      }
+
       let configurar = null;
       if (!u.mfa_ativo) {
         // Primeiro acesso: gera o segredo para o app autenticador
@@ -66,7 +88,12 @@ export default rota({
       }
       const token = await criarSessao(u.id, false);
       res.setHeader("Set-Cookie", cookieSessao(token));
-      return { etapa: 2, configurar, dias_lembrar: DIAS_DISPOSITIVO };
+      return {
+        etapa: 2,
+        metodo: "totp",
+        configurar,
+        dias_lembrar: DIAS_DISPOSITIVO,
+      };
     },
   },
 });

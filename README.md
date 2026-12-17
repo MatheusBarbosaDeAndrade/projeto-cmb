@@ -24,7 +24,7 @@ Usuários de teste (senha `homolog2026`), um por papel:
 | Guerreiro   | joao@exemplo.org (Equipe Jurunas), maria.guerreira@… |
 | Formiguinha | f07@exemplo.org (F-07), f03@…, f12@…, f21@…          |
 
-O login tem **dois fatores**: depois da senha, o código de 6 dígitos do app autenticador. Para os usuários de teste: `npm run totp -- coordenacao@exemplo.org` (mostra o código atual e o link `otpauth://` para cadastrar no Google Authenticator/Authy).
+O login tem **dois fatores**: depois da senha, o código de 6 dígitos do app autenticador. Para os usuários de teste: `npm run totp -- coordenacao@exemplo.org` (mostra o código atual e o link `otpauth://` para cadastrar no Google Authenticator/Authy). Em `/usuarios` dá para passar um usuário para **código por e-mail** (Resend); em desenvolvimento, sem `RESEND_API_KEY`, o código aparece no console do `npm run dev`. Ver [docs/operacao.md](docs/operacao.md#código-por-e-mail-resend).
 
 > **Dados de exemplo.** Sem os exports reais, o `seed` gera arquivos FICTÍCIOS nos mesmos formatos das fontes (TSE em latin-1 com `;`, export do Base44, listas do SendPulse) em `data/exemplo/`, e o pipeline roda de ponta a ponta sobre eles. Os totais do Dr. Wanderlan batem com o Raio-X (16.531 em 2022, 12.841 em 2026; Pedreira + Jurunas + Terra Firme + Cabanagem = −1.737). **Todo o resto é inventado.** Para usar os dados reais veja [docs/operacao.md](docs/operacao.md).
 

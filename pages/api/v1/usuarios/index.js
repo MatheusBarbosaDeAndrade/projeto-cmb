@@ -2,9 +2,13 @@ import database from "infra/database.js";
 import { rota, ErroHttp, inteiro } from "lib/api.js";
 import { hashSenha } from "lib/auth/senha.js";
 import { esquecerDispositivos } from "lib/auth/dispositivo.js";
+import { apagarCodigos } from "lib/auth/codigo-email.js";
 import { PAPEIS } from "lib/auth/permissoes.js";
 import { registrarAuditoria } from "lib/pessoas.js";
 import { vincularPorTerritorio } from "lib/equipes.js";
+
+// Segundo fator: app autenticador (padrão) ou código por e-mail
+const METODOS_MFA = ["totp", "email"];
 
 // Gestão de usuários, equipes e listas (só coordenação).
 export default rota({
@@ -12,7 +16,7 @@ export default rota({
     capacidade: "gerenciarUsuarios",
     fn: async () => {
       const { rows: usuarios } = await database.query(
-        `SELECT u.id, u.nome, u.email, u.papel, u.equipe_id, e.nome AS equipe, u.apelido, u.kobo_username, u.mfa_ativo, u.ativo
+        `SELECT u.id, u.nome, u.email, u.papel, u.equipe_id, e.nome AS equipe, u.apelido, u.kobo_username, u.mfa_ativo, u.mfa_metodo, u.ativo
            FROM usuario u LEFT JOIN equipe e ON e.id = u.equipe_id ORDER BY u.ativo DESC, u.papel, u.nome`,
       );
       const { rows: equipes } = await database.query(
@@ -41,8 +45,11 @@ export default rota({
           throw new ErroHttp(400, "Preencha nome, e-mail, senha e papel");
         if (String(senha).length < 8)
           throw new ErroHttp(400, "Senha com no mínimo 8 caracteres");
+        const mfaMetodo = req.body.mfa_metodo || "totp";
+        if (!METODOS_MFA.includes(mfaMetodo))
+          throw new ErroHttp(400, "Segundo fator inválido");
         const { rows } = await database.query(
-          `INSERT INTO usuario (nome, email, senha_hash, papel, equipe_id, apelido, kobo_username) VALUES ($1, lower($2), $3, $4, $5, $6, $7) RETURNING id`,
+          `INSERT INTO usuario (nome, email, senha_hash, papel, equipe_id, apelido, kobo_username, mfa_metodo) VALUES ($1, lower($2), $3, $4, $5, $6, $7, $8) RETURNING id`,
           [
             nome,
             email.trim(),
@@ -51,6 +58,7 @@ export default rota({
             inteiro(req.body.equipe_id),
             apelido || null,
             kobo_username || null,
+            mfaMetodo,
           ],
         );
         await registrarAuditoria(database, {
@@ -58,7 +66,7 @@ export default rota({
           acao: "criar",
           tabela: "usuario",
           registro_id: rows[0].id,
-          depois: { nome, email, papel },
+          depois: { nome, email, papel, mfa_metodo: mfaMetodo },
         });
         return { id: rows[0].id };
       }
@@ -99,13 +107,19 @@ export default rota({
       const id = inteiro(req.body?.id);
       if (tipo === "usuario") {
         const { rows: antes } = await database.query(
-          "SELECT nome, papel, equipe_id, ativo, apelido, kobo_username FROM usuario WHERE id = $1",
+          "SELECT nome, papel, equipe_id, ativo, apelido, kobo_username, mfa_metodo FROM usuario WHERE id = $1",
           [id],
         );
         if (!antes[0]) throw new ErroHttp(404, "Usuário não encontrado");
         const b = req.body;
         if (b.papel && !PAPEIS[b.papel])
           throw new ErroHttp(400, "Papel inválido");
+        if (b.mfa_metodo && !METODOS_MFA.includes(b.mfa_metodo))
+          throw new ErroHttp(400, "Segundo fator inválido");
+        // Trocar o método recomeça o segundo fator, como "Resetar 2FA"
+        const resetarMfa =
+          Boolean(b.resetar_mfa) ||
+          Boolean(b.mfa_metodo && b.mfa_metodo !== antes[0].mfa_metodo);
         if (
           id === usuario.id &&
           (b.ativo === false || (b.papel && b.papel !== "coordenacao"))
@@ -120,7 +134,8 @@ export default rota({
                   ativo = coalesce($6, ativo), apelido = coalesce($7, apelido), kobo_username = coalesce($8, kobo_username),
                   mfa_ativo = CASE WHEN $9::boolean THEN false ELSE mfa_ativo END,
                   mfa_segredo = CASE WHEN $9::boolean THEN NULL ELSE mfa_segredo END,
-                  senha_hash = coalesce($10, senha_hash)
+                  senha_hash = coalesce($10, senha_hash),
+                  mfa_metodo = coalesce($11, mfa_metodo)
             WHERE id = $1`,
           [
             id,
@@ -131,16 +146,18 @@ export default rota({
             typeof b.ativo === "boolean" ? b.ativo : null,
             b.apelido || null,
             b.kobo_username || null,
-            Boolean(b.resetar_mfa),
+            resetarMfa,
             b.nova_senha ? hashSenha(b.nova_senha) : null,
+            b.mfa_metodo || null,
           ],
         );
-        if (b.ativo === false || b.resetar_mfa || b.nova_senha) {
+        if (b.ativo === false || resetarMfa || b.nova_senha) {
           await database.query("DELETE FROM sessao WHERE usuario_id = $1", [
             id,
           ]);
           // Aparelhos lembrados voltam a pedir o código de 6 dígitos
           await esquecerDispositivos(database, id);
+          await apagarCodigos(database, id);
         }
         await registrarAuditoria(database, {
           usuario_id: usuario.id,

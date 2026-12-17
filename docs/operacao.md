@@ -53,7 +53,7 @@ npm run bairros:geojson -- data/brutos/bairros_belem.geojson nome   # malha ofic
 3. `cp infra/homologacao.env.exemplo infra/homologacao.env` e preencher **todas** as senhas e tokens.
 4. `docker compose -p bt-homolog -f infra/compose.homologacao.yaml --env-file infra/homologacao.env up -d --build`
 5. Carga: copiar os brutos para `data/brutos/` na VM e rodar `… exec app node scripts/seed.mjs --sem-demo`.
-6. Cada usuário entra com a senha inicial e cadastra o segundo fator no primeiro login, lendo o QR code da tela com o app autenticador (ou, no celular, pelo link "Abrir no app autenticador"). Marcando "Lembrar este aparelho", o código só é pedido de novo naquele aparelho depois de 30 dias. Para criar os usuários reais, use `/usuarios`. Aparelho perdido ou trocado: "Resetar 2FA" na linha do usuário, que também faz os aparelhos lembrados pedirem o código de novo.
+6. Cada usuário entra com a senha inicial e cadastra o segundo fator no primeiro login, lendo o QR code da tela com o app autenticador (ou, no celular, pelo link "Abrir no app autenticador"). Marcando "Lembrar este aparelho", o código só é pedido de novo naquele aparelho depois de 30 dias. Para criar os usuários reais, use `/usuarios`. Aparelho perdido ou trocado: "Resetar 2FA" na linha do usuário, que também faz os aparelhos lembrados pedirem o código de novo. Quem não consegue usar o app pode receber o código **por e-mail** (coluna "2º fator" em `/usuarios`; ver "Código por e-mail" abaixo).
 
 Containers: `app` (API + telas; aplica as migrações ao subir), `database` (PostGIS), `jobs` (cron: reconciliação do Kobo às 3h e alertas de prazo às 7h), `backup` (pg_dump diário às 2h30, guarda 14 dias) e `caddy` (HTTPS).
 
@@ -108,6 +108,17 @@ PGPASSWORD=teste pg_restore --no-owner --no-acl -h localhost -p 55432 -U postgre
 PGPASSWORD=teste psql -h localhost -p 55432 -U postgres -c "SELECT count(*) FROM pessoa"
 docker stop bt-restauracao
 ```
+
+## Código por e-mail (Resend)
+
+O segundo fator é escolhido por usuário em `/usuarios`: **app autenticador** (padrão, mais seguro) ou **código por e-mail** (mais simples: quem acessa o e-mail da pessoa recebe o código). Trocar o método recomeça o segundo fator, como o "Resetar 2FA". O código vale 10 minutos e uma vez; só o último enviado vale; 5 erros o invalidam; "Reenviar" só depois de 60 s e no máximo 5 por hora.
+
+O envio usa o [Resend](https://resend.com) (plano gratuito: 3.000 e-mails/mês, 100/dia). Variáveis (na Vercel ou no `.env` do servidor):
+
+- `RESEND_API_KEY` — Resend → _API Keys_.
+- `EMAIL_REMETENTE` — ex.: `Base Territorial <nao-responda@seudominio.com.br>`, com o domínio verificado no Resend (_Domains_: registros SPF e DKIM no DNS). **Sem domínio próprio** (só o endereço `*.vercel.app`), deixe em branco: o remetente padrão `onboarding@resend.dev` só entrega no e-mail da própria conta Resend, o que serve para testar, não para a equipe.
+
+Sem `RESEND_API_KEY`: em desenvolvimento o e-mail só aparece no console do `npm run dev` (o código vem no assunto); em produção o login de quem usa e-mail falha com uma mensagem clara.
 
 ## Depois da conferência da demo
 
