@@ -118,7 +118,7 @@ O envio usa o [Resend](https://resend.com) (plano gratuito: 3.000 e-mails/mês, 
 - `RESEND_API_KEY` — Resend → _API Keys_.
 - `EMAIL_REMETENTE` — ex.: `Base Territorial <nao-responda@seudominio.com.br>`, com o domínio verificado no Resend (_Domains_: registros SPF e DKIM no DNS). **Sem domínio próprio** (só o endereço `*.vercel.app`), deixe em branco: o remetente padrão `onboarding@resend.dev` só entrega no e-mail da própria conta Resend, o que serve para testar, não para a equipe.
 
-Sem `RESEND_API_KEY`: em desenvolvimento o e-mail só aparece no console do `npm run dev` (o código vem no assunto); em produção o login de quem usa e-mail falha com uma mensagem clara.
+Sem `RESEND_API_KEY`: em desenvolvimento o e-mail só aparece no console do `npm run dev` (o código vem no assunto); em produção o login de quem usa e-mail falha com uma mensagem clara. O CI roda o build de produção com `EMAIL_SIMULADO=1`, que libera esse modo "só console"; não use essa variável em homologação ou produção (na produção da Vercel ela é ignorada).
 
 ## Depois da conferência da demo
 
