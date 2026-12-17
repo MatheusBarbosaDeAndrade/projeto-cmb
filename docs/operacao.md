@@ -75,7 +75,7 @@ O app também roda na Vercel, com um Postgres gerenciado. O que muda em relaçã
 | Tamanho dos envios   | anexo até 10 MB, planilha até 25 MB | a Vercel recusa requisições acima de 4,5 MB: anexo até 3 MB, planilha até ~3 MB                |
 | Jobs diários         | container `jobs`                    | Vercel Cron (`vercel.json`) chamando `/api/v1/cron/<tarefa>` com `CRON_SECRET`                 |
 | Migração Base44, TSE | pela tela ou linha de comando       | só pela linha de comando, da sua máquina (`.env.remoto.local`); o botão da tela fica desligado |
-| Backup               | container `backup`                  | o do provedor do banco (confira retenção e teste a restauração)                                |
+| Backup               | container `backup`                  | `npm run remoto:backup`, da sua máquina (ver abaixo); o do provedor só volta poucas horas      |
 
 Passo a passo:
 
@@ -87,6 +87,27 @@ Passo a passo:
 6. Os _preview deployments_ usam as mesmas variáveis, a menos que você as separe por ambiente: não aponte preview para o banco de produção.
 
 Os crons rodam em UTC: reconciliação do Kobo às 6h UTC (3h em Belém) e alertas às 10h UTC (7h em Belém). No plano Hobby a Vercel dispara cada cron uma vez por dia, em algum momento dentro da hora marcada.
+
+### Backup na Vercel
+
+O plano gratuito da Neon só permite voltar poucas horas no tempo. Faça um backup próprio **pelo menos uma vez por semana** (e antes de toda migração ou carga):
+
+```sh
+npm run remoto:backup                       # grava em backups/bt_remoto_AAAA-MM-DD_HHMM.dump
+npm run remoto:backup -- --pasta /caminho   # outra pasta (ou a variável BACKUP_PASTA)
+npm run remoto:backup -- --manter 30        # quantos arquivos guardar (padrão 14)
+```
+
+Precisa do `pg_dump`/`pg_restore` na máquina, de versão **igual ou maior** que a do banco (`sudo apt install postgresql-client`). O comando usa a conexão direta (troca o host do pooler sozinho), confere se o arquivo abre no `pg_restore` e se traz as tabelas principais, e apaga os mais antigos. O arquivo tem dados pessoais: fica com permissão só do seu usuário, a pasta `backups/` está no `.gitignore`, e a cópia para fora da máquina deve ir para um local protegido.
+
+Para testar a restauração sem tocar em nada, use um container descartável:
+
+```sh
+docker run -d --rm --name bt-restauracao -e POSTGRES_PASSWORD=teste -p 55432:5432 postgis/postgis:18-3.6-alpine
+PGPASSWORD=teste pg_restore --no-owner --no-acl -h localhost -p 55432 -U postgres -d postgres backups/bt_remoto_AAAA-MM-DD_HHMM.dump
+PGPASSWORD=teste psql -h localhost -p 55432 -U postgres -c "SELECT count(*) FROM pessoa"
+docker stop bt-restauracao
+```
 
 ## Depois da conferência da demo
 
