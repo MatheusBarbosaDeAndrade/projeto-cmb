@@ -43,6 +43,13 @@ const ITENS = [
     celular: true,
   },
   {
+    href: "/agenda",
+    rotulo: "Agenda",
+    icone: "agenda",
+    grupo: "trabalho",
+    pode: "verAgenda",
+  },
+  {
     href: "/importacao",
     rotulo: "Importação",
     icone: "importacao",

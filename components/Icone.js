@@ -28,6 +28,13 @@ const DESENHOS = {
       <path d="M9 5v12M15 7v12" />
     </>
   ),
+  agenda: (
+    <>
+      <rect x="4" y="5.5" width="16" height="14.5" rx="2" />
+      <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+      <path d="M8 13.5h2M12 13.5h2M8 16.5h2" />
+    </>
+  ),
   importacao: (
     <>
       <path d="M12 4v10" />
