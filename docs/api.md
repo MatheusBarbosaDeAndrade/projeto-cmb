@@ -37,6 +37,21 @@ JSON. Autenticação por cookie de sessão (`bt_sessao`, HttpOnly) **com segundo
 
 Anexos: `{ nome, tipo, conteudo_base64 }` (até 10 MB cada).
 
+## Agenda
+
+| Método | Rota                  | Papel                       | Descrição                                                                                                     |
+| ------ | --------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| GET    | `/agenda?mes=AAAA-MM` | coord., assessor, guerreiro | Eventos do mês (`id, data, titulo, descricao, total_anexos`)                                                  |
+| POST   | `/agenda`             | coordenação                 | `{ data, titulo, descricao? }` → `{ evento }`                                                                 |
+| GET    | `/agenda/:id`         | coord., assessor, guerreiro | Evento + anexos (`id, nome, tamanho, visualizavel`)                                                           |
+| PUT    | `/agenda/:id`         | coordenação                 | `{ data, titulo, descricao? }`                                                                                |
+| DELETE | `/agenda/:id`         | coordenação                 | Exclui o evento e os anexos                                                                                   |
+| POST   | `/agenda/:id/anexos`  | coordenação                 | `{ nome, conteudo_base64 }` — um arquivo por requisição (mesmo limite e armazenamento dos anexos de demandas) |
+| GET    | `/agenda/anexo/:id`   | coord., assessor, guerreiro | PDF, imagem e texto abrem na aba (tipo pela extensão); o resto, ou com `?baixar=1`, é download                |
+| DELETE | `/agenda/anexo/:id`   | coordenação                 | Remove o anexo                                                                                                |
+
+Criação, edição, exclusão e anexos ficam na auditoria (`tabela = 'evento'`).
+
 ## Mapa
 
 Parâmetros comuns: `anoA`, `anoB`, `cargo`, `candidato`, `periodo` (`3m|6m|1a|antigos|intervalo|todos`), `de`, `ate`, `origens` (ids), `ponderar=1`, `equipe`, `dem_status`, `dem_categoria`.

@@ -37,6 +37,8 @@ Definidos em `lib/auth/permissoes.js` e aplicados **na API** (o menu só esconde
 | Guerreiro   | Só a própria equipe (cadastros e demandas dela) | Cadastra, abre demandas, edita os da equipe, vê o mapa **agregado** (sem pontos individuais) |
 | Formiguinha | Só o que ela mesma cadastrou                    | Cadastra                                                                                     |
 
+**Agenda** (`/agenda`): a coordenação cria eventos num dia do calendário e anexa documentos; assessor e guerreiro consultam (capacidades `verAgenda` e `gerenciarAgenda`). Formiguinha não vê.
+
 "Equipe" = pessoas com `guerreiro_id` do Guerreiro da equipe, ou cadastradas por alguém da equipe. O vínculo pessoa → Guerreiro é feito pelo território da equipe (`equipe.bairros_ids`, editável em `/usuarios`) e pode ser ajustado à mão no cadastro.
 
 ## Regras de cadastro (`lib/pessoas.js`)

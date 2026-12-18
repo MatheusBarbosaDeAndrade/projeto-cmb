@@ -30,15 +30,16 @@ O login tem **dois fatores**: depois da senha, o código de 6 dígitos do app au
 
 ## Telas
 
-| Tela                                  | Rota          | Wireframe |
-| ------------------------------------- | ------------- | --------- |
-| Login com 2 fatores                   | `/login`      | 1         |
-| Cadastros: busca, edição e histórico  | `/cadastros`  | 2         |
-| Mapa de Belém + ficha do bairro       | `/mapa`       | 3         |
-| Demandas do gabinete                  | `/demandas`   | 4         |
-| Relatório da migração                 | `/importacao` | 5         |
-| Celular do Guerreiro (PWA)            | `/inicio`     | 6         |
-| Equipes, usuários, categorias, órgãos | `/usuarios`   | —         |
+| Tela                                      | Rota          | Wireframe |
+| ----------------------------------------- | ------------- | --------- |
+| Login com 2 fatores                       | `/login`      | 1         |
+| Cadastros: busca, edição e histórico      | `/cadastros`  | 2         |
+| Mapa de Belém + ficha do bairro           | `/mapa`       | 3         |
+| Demandas do gabinete                      | `/demandas`   | 4         |
+| Relatório da migração                     | `/importacao` | 5         |
+| Celular do Guerreiro (PWA)                | `/inicio`     | 6         |
+| Agenda do gabinete (eventos e documentos) | `/agenda`     | —         |
+| Equipes, usuários, categorias, órgãos     | `/usuarios`   | —         |
 
 ## Comandos
 

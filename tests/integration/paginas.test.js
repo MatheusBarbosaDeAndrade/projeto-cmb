@@ -9,6 +9,7 @@ test.each([
   "/cadastros",
   "/demandas",
   "/mapa",
+  "/agenda",
   "/importacao",
   "/usuarios",
 ])("página %s retorna 200", async (rota) => {
