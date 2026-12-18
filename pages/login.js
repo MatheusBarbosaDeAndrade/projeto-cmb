@@ -4,9 +4,9 @@ import { api } from "components/cliente.js";
 import { inicioDoPapel } from "components/Sessao.js";
 
 // O selo de ambiente usa a mesma variável AMBIENTE do servidor que o menu
-// lateral usa (ver /api/v1/me). Em produção, com AMBIENTE=Produção, o selo some.
+// lateral usa (ver /api/v1/me). Sem AMBIENTE definida (ou com Produção), o selo não aparece.
 export function getServerSideProps() {
-  return { props: { ambiente: process.env.AMBIENTE || "Homologação" } };
+  return { props: { ambiente: process.env.AMBIENTE || "" } };
 }
 
 // Login com dois fatores: e-mail + senha, depois o código de 6 dígitos do app

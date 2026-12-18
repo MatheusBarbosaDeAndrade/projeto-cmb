@@ -26,7 +26,6 @@ services:
     environment:
       POSTGRES_HOST: database
       POSTGRES_PORT: 5432
-      AMBIENTE: Homologação
     volumes:
       - anexos:/app/data/anexos
       - ../data/brutos:/app/data/brutos:ro # exports do Base44/SendPulse/TSE (só leitura)
