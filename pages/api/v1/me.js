@@ -13,7 +13,7 @@ export default rota({
         usuario: { ...usuario, papel_nome: PAPEIS[usuario.papel] },
         pode: capacidadesDe(usuario),
         alertas_nao_lidos: rows[0].n,
-        ambiente: process.env.AMBIENTE || "Homologação",
+        ambiente: process.env.AMBIENTE || "",
       };
     },
   },
